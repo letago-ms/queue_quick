@@ -64,7 +64,7 @@
                 app:tint="@color/qq_text_tertiary" />
 
             <EditText
-                android:id="@+id/edtEmail"
+                android:id="@+id/etEmail"
                 style="@style/QQ.Input"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
@@ -95,7 +95,7 @@
                 app:tint="@color/qq_text_tertiary" />
 
             <EditText
-                android:id="@+id/edtPassword"
+                android:id="@+id/etPassword"
                 style="@style/QQ.Input"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
@@ -129,7 +129,7 @@
             android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btnSignIn"
+            android:id="@+id/btnLogin"
             style="@style/QQ.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="@dimen/button_height"
@@ -167,7 +167,7 @@
         </LinearLayout>
 
         <Button
-            android:id="@+id/btnGoToRegister"
+            android:id="@+id/tvRegister"
             style="@style/QQ.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="@dimen/button_height"
