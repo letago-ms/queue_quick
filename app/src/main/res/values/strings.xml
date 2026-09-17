@@ -1,2 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <string name="app_name">QueueQuick</string>
+
+    <!-- ============ Splash ============ -->
+    <string name="splash_loading">LOADING QUEUE</string>
+    <string name="cd_brand_logo">QueueQuick brand logo</string>
+
+    <!-- ============ Sign in ============ -->
+    <string name="login_title">Welcome Back</string>
+    <string name="login_subtitle">Sign in to manage your queues.</string>
+    <string name="hint_email">Email Address</string>
+    <string name="hint_password">Password</string>
+    <string name="action_forgot_password">Forgot Password?</string>
+    <string name="action_sign_in">Sign In</string>
+    <string name="label_or_continue_with">OR CONTINUE WITH</string>
+    <string name="action_create_account">Create Account</string>
+
+    <!-- ============ Register ============ -->
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle">Join QueueQuick to manage your time efficiently.</string>
+    <string name="label_full_name">Full Name</string>
+    <string name="label_email">Email Address</string>
+    <string name="label_phone">Phone Number</string>
+    <string name="label_password">Password</string>
+    <string name="label_confirm_password">Confirm Password</string>
+    <string name="hint_full_name">Jane Doe</string>
+    <string name="hint_email_example">jane.doe@example.com</string>
+    <string name="hint_phone">+27 (00) 000 0000</string>
+    <string name="label_have_account">Already have an account?</string>
+    <string name="action_sign_in_short">Sign In</string>
+    <string name="cd_toggle_password">Show or hide password</string>
+
+    <!-- ============ Patient home ============ -->
+    <string name="home_welcome_title">Welcome to QueueQuick</string>
+    <string name="home_welcome_body">Join and monitor the hospital queue digitally for a seamless experience.</string>
+    <string name="home_enter_queue_title">Enter Queue</string>
+    <string name="home_enter_queue_body">Register your arrival and get your digital ticket number.</string>
+    <string name="home_view_queue_title">View Queue</string>
+    <string name="home_view_queue_body">Check current position and estimated wait time.</string>
+
+    <!-- ============ Facility detail ============ -->
+    <string name="facility_name">City General Hospital</string>
+    <string name="facility_address">123 Medical Center Dr, Downtown</string>
+    <string name="facility_hours">Open today: 8:00 AM - 8:00 PM</string>
+    <string name="status_accepting_entries">ACCEPTING ENTRIES</string>
+    <string name="label_est_wait">EST. WAIT</string>
+    <string name="label_people_ahead">8 people ahead</string>
+    <string name="label_avg_service">AVG SERVICE</string>
+    <string name="value_avg_service">10 min</string>
+    <string name="action_join_queue">Join Queue</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_share">Share</string>
+
+    <!-- ============ Live ticket ============ -->
+    <string name="ticket_status_live">LIVE</string>
+    <string name="ticket_label_number">Your Queue Number</string>
+    <string name="ticket_label_position">Position 4</string>
+    <string name="ticket_label_wait">Est. wait: 12 mins</string>
+    <string name="ticket_sms_title">SMS Alerts</string>
+    <string name="ticket_sms_body">Get notified when it\'s your turn</string>
+    <string name="ticket_dept_title">Cardiology Dept.</string>
+    <string name="ticket_dept_body">Waiting Area B, Floor 2. Please remain in the designated seating area until called.</string>
+    <string name="ticket_reminder">Reminder: You may be skipped if you do not appear at the desk within one minute of your turn being called.</string>
+    <string name="action_cancel_ticket">Cancel Ticket</string>
+    <string name="cd_profile">Profile</string>
+
+    <!-- ============ Notifications ============ -->
+    <string name="notifications_title">Notifications</string>
+    <string name="cd_mark_all_read">Mark all as read</string>
+    <string name="header_today">Today</string>
+    <string name="header_yesterday">Yesterday</string>
+    <string name="action_view_receipt">View Receipt</string>
+
+    <!-- ============ Staff queue management ============ -->
+    <string name="staff_title">Queue Management</string>
+    <string name="staff_live_updates">Live Updates Active</string>
+    <string name="action_call_next">Call Next Patient</string>
+    <string name="status_being_assisted">Being Assisted</string>
+    <string name="status_waiting">Waiting</string>
+    <string name="status_delayed">Delayed</string>
+    <string name="action_complete">Complete</string>
+    <string name="action_assist">Assist</string>
+    <string name="action_requeue">Requeue</string>
+    <string name="cd_hold">Place on hold</string>
+    <string name="cd_remove">Remove from queue</string>
+
+    <!-- ============ Settings ============ -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Account &amp; App Preferences</string>
+    <string name="settings_personal_details">Personal Details</string>
+    <string name="badge_verified_patient">Verified Patient</string>
+    <string name="action_update_photo">Update Photo</string>
+    <string name="label_full_legal_name">Full Legal Name</string>
+    <string name="label_queue_sms_contact">Queue SMS Contact</string>
+    <string name="label_region_za">South Africa (+27)</string>
+    <string name="settings_sms_routing_note">Turn announcements &amp; wait tickets are routed here.</string>
+    <string name="action_save_profile">Save Profile Changes</string>
+
+    <string name="settings_security">Security &amp; Access</string>
+    <string name="settings_biometric_title">Biometric Sign-In</string>
+    <string name="settings_biometric_body">Use Fingerprint or Face to access tickets</string>
+    <string name="settings_otp_title">2-Factor OTP for Queues</string>
+    <string name="settings_otp_body">Confirm ticket changes with SMS code</string>
+    <string name="action_change_password">Change Password</string>
+
+    <string name="settings_notifications">Queue Notifications</string>
+    <string name="settings_notifications_channel">Push &amp; SMS</string>
+    <string name="settings_callup_title">Queue Call-Up &amp; Turn Alerts</string>
+    <string name="settings_callup_body">Receive alerts when 3rd in line and when called to the counter</string>
+    <string name="settings_waittime_title">Wait Time Shift Tracking</string>
+    <string name="settings_waittime_body">Instant updates when doctor emergency delays or queue speed-ups happen</string>
+    <string name="settings_sms_backup_title">SMS Backup System</string>
+    <string name="settings_sms_backup_body">Critical fallback delivery if the app loses connectivity</string>
+    <string name="settings_haptic_title">Haptic Buzz &amp; Counter Chime</string>
+    <string name="settings_haptic_body">Vibrate rhythmically when hospital intercom sounds your ticket</string>
+
+    <string name="settings_language">Language &amp; Regional / Ulimi</string>
+    <string name="settings_language_active">Active</string>
+    <string name="settings_language_body">App labels, SMS notifications, and queue call announcements will display in your selected language.</string>
+    <string name="lang_en_code">EN</string>
+    <string name="lang_en_name">English</string>
+    <string name="lang_en_sub">Default Regional Format</string>
+    <string name="lang_zu_code">ZU</string>
+    <string name="lang_zu_name">isiZulu</string>
+    <string name="lang_zu_sub">Khetha isiZulu sonke</string>
+    <string name="lang_af_code">AF</string>
+    <string name="lang_af_name">Afrikaans</string>
+    <string name="lang_af_sub">Stel Afrikaans as primêr</string>
+    <string name="lang_st_code">ST</string>
+    <string name="lang_st_name">Sesotho / Setswana</string>
+    <string name="lang_st_sub">Kgetha puo ena</string>
+
+    <string name="settings_facility">Linked Medical Facility</string>
+    <string name="facility_status_active">Network Active</string>
+    <string name="action_logout">Log Out of Patient Portal</string>
+    <string name="settings_build_info">QueueQuick Hospital System • v2.4.1</string>
+    <string name="settings_build_region">ZA Regional Build • POPIA Compliant Encrypted Storage</string>
+
+    <!-- ============ Navigation drawer ============ -->
+    <string name="drawer_checkin_eyebrow">INSTANT TICKET CHECK-IN</string>
+    <string name="drawer_scan_title">Scan Queue QR Code</string>
+    <string name="drawer_scan_body">Scan reception desk or kiosk QR code to instantly join the clinic queue.</string>
+    <string name="action_open_scanner">Open Camera Scanner</string>
+    <string name="drawer_main_menu">MAIN MENU</string>
+    <string name="drawer_home">Home Dashboard</string>
+    <string name="drawer_active_ticket">Active Queue Ticket</string>
+    <string name="drawer_active_ticket_sub">Desk 4B • In line</string>
+    <string name="drawer_bookings">Bookings &amp; Slots</string>
+    <string name="drawer_notifications">Notifications</string>
+    <string name="drawer_prefs">PREFERENCES &amp; SYSTEM</string>
+    <string name="drawer_settings">Settings &amp; Profile</string>
+    <string name="drawer_alerts">Queue Alerts</string>
+    <string name="drawer_alerts_sub">Call-up &amp; Chime</string>
+    <string name="drawer_language">Language</string>
+    <string name="drawer_biometrics">Biometrics &amp; PIN</string>
+    <string name="drawer_biometrics_state">Face ID On</string>
+    <string name="drawer_hotline">Triage Hotline</string>
+    <string name="drawer_hotline_sub">Desk Ext: 109</string>
+    <string name="action_call_nurse">Call Nurse</string>
+    <string name="drawer_footer_version">QueueQuick v2.4.1 • St. Jude Hospital</string>
+    <string name="drawer_footer_compliance">POPIA Encrypted Healthcare Portal</string>
+    <string name="cd_close_drawer">Close menu</string>
+
+    <!-- ============ QR pass / kiosk ============ -->
+    <string name="qr_title">Queue QR Pass</string>
+    <string name="qr_counter">Counter Desk 04</string>
+    <string name="qr_kiosk_active">Kiosk Active</string>
+    <string name="qr_select_department">SELECT DEPARTMENT QUEUE</string>
+    <string name="qr_configured">Configured</string>
+    <string name="qr_priority_tier">Admission Priority Tier</string>
+    <string name="qr_tier_standard">Standard Walk-In</string>
+    <string name="qr_tier_senior">Senior &amp; PWD</string>
+    <string name="qr_tier_urgent">Triage Urgent</string>
+    <string name="qr_queue_name">Outpatient General Care</string>
+    <string name="qr_queue_location">Station Counter 04 • Main Lobby Wing A</string>
+    <string name="qr_scan_hint">Scan with QueueQuick App to enter</string>
+    <string name="qr_label_wait">Est. Wait Time</string>
+    <string name="qr_label_inline">In Line Now</string>
+    <string name="qr_fallback_label">Kiosk Fallback Code:</string>
+    <string name="qr_antispoof">Anti-spoof dynamic rotation:</string>
+    <string name="action_refresh_now">Refresh now</string>
+    <string name="action_fullscreen">Desk Full-Screen Display Mode</string>
+    <string name="action_print_ticket">Print Ticket</string>
+    <string name="action_push_tablet">Push to Tablet</string>
+    <string name="qr_throughput">Queue Throughput</string>
+    <string name="qr_throughput_state">Optimal Pace</string>
+    <string name="qr_capacity_label">Counter Capacity Utilization</string>
+    <string name="cd_copy_code">Copy fallback code</string>
+    <string name="cd_qr_code">Queue QR code</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_bookings">Bookings</string>
+    <string name="nav_live">Live</string>
+    <string name="nav_records">Records</string>
+
+    <!-- Additional required strings -->
+    <string name="cd_menu">Menu</string>
+    <string name="home_enter_queue">Enter Queue</string>
+    <string name="home_view_queue">View Queue</string>
+    <string name="settings_facility_pill">Facility</string>
+    <string name="cd_close">Close</string>
+
+    <string name="drawer_open_scanner">Scan QR</string>
+    <string name="drawer_home_dashboard">Dashboard</string>
+    <string name="drawer_active_ticket_badge">Active</string>
+    <string name="settings_active">Active</string>
+    <string name="drawer_language_value">English</string>
+    <string name="drawer_biometrics_value">Face ID On</string>
+    <string name="drawer_call_nurse">Call Nurse</string>
+    <string name="settings_logout">Logout</string>
+    <string name="drawer_footer">QueueQuick v1.0</string>
+
 </resources>
