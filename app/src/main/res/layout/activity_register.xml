@@ -51,7 +51,7 @@
             android:orientation="vertical"
             android:padding="@dimen/card_padding">
 
-            <!-- Full name -->
+            <!-- Name -->
             <TextView
                 style="@style/QQ.Text.Label"
                 android:layout_width="wrap_content"
@@ -77,7 +77,7 @@
                     app:tint="@color/qq_text_secondary" />
 
                 <EditText
-                    android:id="@+id/edtFullName"
+                    android:id="@+id/etName"
                     style="@style/QQ.Input"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -85,6 +85,44 @@
                     android:autofillHints="name"
                     android:gravity="center_vertical"
                     android:hint="@string/hint_full_name"
+                    android:inputType="textPersonName" />
+            </LinearLayout>
+
+            <!-- Surname -->
+            <TextView
+                style="@style/QQ.Text.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Surname"
+                android:textColor="@color/qq_text_secondary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/input_height"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input_field"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
+
+                <ImageView
+                    android:layout_width="@dimen/icon_size"
+                    android:layout_height="@dimen/icon_size"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_person"
+                    app:tint="@color/qq_text_secondary" />
+
+                <EditText
+                    android:id="@+id/etSurname"
+                    style="@style/QQ.Input"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:autofillHints="name"
+                    android:gravity="center_vertical"
+                    android:hint="Enter your surname"
                     android:inputType="textPersonName" />
             </LinearLayout>
 
@@ -115,7 +153,7 @@
                     app:tint="@color/qq_text_secondary" />
 
                 <EditText
-                    android:id="@+id/edtRegisterEmail"
+                    android:id="@+id/etEmail"
                     style="@style/QQ.Input"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -124,44 +162,6 @@
                     android:gravity="center_vertical"
                     android:hint="@string/hint_email_example"
                     android:inputType="textEmailAddress" />
-            </LinearLayout>
-
-            <!-- Phone -->
-            <TextView
-                style="@style/QQ.Text.Label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="@string/label_phone"
-                android:textColor="@color/qq_text_secondary" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/input_height"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_input_field"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp">
-
-                <ImageView
-                    android:layout_width="@dimen/icon_size"
-                    android:layout_height="@dimen/icon_size"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_phone"
-                    app:tint="@color/qq_text_secondary" />
-
-                <EditText
-                    android:id="@+id/edtPhone"
-                    style="@style/QQ.Input"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:autofillHints="phone"
-                    android:gravity="center_vertical"
-                    android:hint="@string/hint_phone"
-                    android:inputType="phone" />
             </LinearLayout>
 
             <!-- Password -->
@@ -191,12 +191,13 @@
                     app:tint="@color/qq_text_secondary" />
 
                 <EditText
-                    android:id="@+id/edtRegisterPassword"
+                    android:id="@+id/etPassword"
                     style="@style/QQ.Input"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
+                    android:hint="@string/hint_password"
                     android:inputType="textPassword" />
 
                 <ImageView
@@ -209,44 +210,26 @@
                     app:tint="@color/qq_text_secondary" />
             </LinearLayout>
 
-            <!-- Confirm password -->
+            <!-- Role -->
             <TextView
                 style="@style/QQ.Text.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:text="@string/label_confirm_password"
+                android:text="Role"
                 android:textColor="@color/qq_text_secondary" />
 
-            <LinearLayout
+            <Spinner
+                android:id="@+id/spinnerRole"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/input_height"
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_input_field"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
                 android:paddingStart="14dp"
-                android:paddingEnd="14dp">
-
-                <ImageView
-                    android:layout_width="@dimen/icon_size"
-                    android:layout_height="@dimen/icon_size"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_lock_reset"
-                    app:tint="@color/qq_text_secondary" />
-
-                <EditText
-                    android:id="@+id/edtConfirmPassword"
-                    style="@style/QQ.Input"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center_vertical"
-                    android:inputType="textPassword" />
-            </LinearLayout>
+                android:paddingEnd="14dp" />
 
             <Button
-                android:id="@+id/btnCreateAccount"
+                android:id="@+id/btnRegister"
                 style="@style/QQ.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/button_height"
@@ -270,7 +253,7 @@
                 android:textColor="@color/qq_text_secondary" />
 
             <TextView
-                android:id="@+id/txtGoToSignIn"
+                android:id="@+id/tvLogin"
                 style="@style/QQ.Text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

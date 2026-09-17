@@ -8,77 +8,94 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class LoginActivity : AppCompatActivity() {
-    private lateinit var databaseHelper: DatabaseHelper
+
+    private lateinit var auth: FirebaseAuth
+    private lateinit var firestore: FirebaseFirestore
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
 
-        databaseHelper= DatabaseHelper(this)
+        auth = FirebaseAuth.getInstance()
+        firestore = FirebaseFirestore.getInstance()
 
-        val email=findViewById<EditText>(R.id.etEmail)
-        val password=findViewById<EditText>(R.id.etPassword)
-        val loginButton=findViewById<Button>(R.id.btnLogin)
-        val registerText=findViewById<TextView>(R.id.tvRegister)
+        // If a session is already active, skip login
+        if (auth.currentUser != null) {
+            routeUserByRole(auth.currentUser!!.uid)
+            return
+        }
+
+        val email = findViewById<EditText>(R.id.etEmail)
+        val password = findViewById<EditText>(R.id.etPassword)
+        val loginButton = findViewById<Button>(R.id.btnLogin)
+        val registerText = findViewById<TextView>(R.id.tvRegister)
 
         loginButton.setOnClickListener {
-            val emailText=email.text.toString().trim()
-            val passwordText=password.text.toString().trim()
+            val emailText = email.text.toString().trim()
+            val passwordText = password.text.toString().trim()
 
-            if(
-                emailText.isEmpty() ||
-                passwordText.isEmpty()
-            ){
-                Toast.makeText(
-                    this,
-                    "Please enter your email and password",
-                    Toast.LENGTH_SHORT
-                ).show()
+            if (emailText.isEmpty() || passwordText.isEmpty()) {
+                Toast.makeText(this, "Please enter your email and password", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val role=databaseHelper.loginUser(
-                emailText,
-                passwordText
-            )
-            if(role !=null){
-                Toast.makeText(
-                    this,
-                    "Login successful",
-                    Toast.LENGTH_SHORT
-                ).show()
-                if(role=="Patient"){
-                    val intent= Intent(
-                        this,
-                        PatientHomeActivity::class.java
-                    )
-                    startActivity(intent)
-                }else{
-                    val intent=Intent(
-                        this,
-                        StaffHomeActivity::class.java
-                    )
-                    startActivity(intent)
+
+            loginButton.isEnabled = false
+
+            auth.signInWithEmailAndPassword(emailText, passwordText)
+                .addOnCompleteListener { task ->
+                    if (!task.isSuccessful) {
+                        loginButton.isEnabled = true
+                        Toast.makeText(
+                            this,
+                            "Invalid email or password: ${task.exception?.localizedMessage}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        return@addOnCompleteListener
+                    }
+
+                    val uid = auth.currentUser?.uid
+                    if (uid == null) {
+                        loginButton.isEnabled = true
+                        Toast.makeText(this, "Login failed: no user id", Toast.LENGTH_SHORT).show()
+                        return@addOnCompleteListener
+                    }
+
+                    Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show()
+                    routeUserByRole(uid)
                 }
-                finish()
-            }else{
-                Toast.makeText(
-                    this,
-                    "Invalid email or password",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
         }
+
         registerText.setOnClickListener {
-            val intent=Intent(
-                this,
-                RegisterActivity::class.java
-            )
-            startActivity(intent)
+            startActivity(Intent(this, RegisterActivity::class.java))
         }
+    }
+
+    /** Look up role from Firestore and send user to the right home screen. */
+    private fun routeUserByRole(uid: String) {
+        firestore.collection("users").document(uid).get()
+            .addOnSuccessListener { doc ->
+                if (!doc.exists()) {
+                    Toast.makeText(this, "User profile missing", Toast.LENGTH_LONG).show()
+                    auth.signOut()
+                    return@addOnSuccessListener
+                }
+                val role = doc.getString("role") ?: "Patient"
+                val target = if (role.equals("Staff", ignoreCase = true))
+                    StaffHomeActivity::class.java
+                else
+                    PatientHomeActivity::class.java
+
+                startActivity(Intent(this, target))
+                finish()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Failed to load profile: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                auth.signOut()
+            }
     }
 }
