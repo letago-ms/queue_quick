@@ -1,26 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Screen 07 — Notifications. Host: NotificationsActivity
+     Feed the RecyclerView a list with two view types:
+     header (item_notification_header) and entry (item_notification). -->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="25dp">
+    android:background="@color/qq_background">
 
     <TextView
+        android:id="@+id/txtNotificationsTitle"
+        style="@style/QQ.Text.Section"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Notifications"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="25dp"/>
+        android:layout_marginStart="@dimen/screen_padding"
+        android:layout_marginTop="24dp"
+        android:text="@string/notifications_title"
+        android:textSize="18sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
-        android:id="@+id/tvNotifications"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="No new notifications."
-        android:textSize="17sp"/>
+    <ImageView
+        android:id="@+id/btnMarkAllRead"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginEnd="@dimen/screen_padding"
+        android:background="@drawable/bg_circle_surface"
+        android:contentDescription="@string/cd_mark_all_read"
+        android:padding="11dp"
+        android:src="@drawable/ic_check_double"
+        app:layout_constraintBottom_toBottomOf="@id/txtNotificationsTitle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/txtNotificationsTitle"
+        app:tint="@color/qq_text_primary" />
 
-</LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerNotifications"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingEnd="@dimen/screen_padding"
+        android:paddingBottom="24dp"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/txtNotificationsTitle"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        tools:listitem="@layout/item_notification" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
