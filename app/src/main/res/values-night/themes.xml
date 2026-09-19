@@ -1,7 +1,15 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.Queue_quick" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <style name="Theme.QueueQuick" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/qq_accent</item>
+        <item name="colorPrimaryVariant">@color/qq_accent_muted</item>
+        <item name="colorOnPrimary">@color/qq_background</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/qq_accent</item>
+        <item name="colorOnSecondary">@color/qq_background</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">@color/qq_background</item>
+        <!-- Customize your theme here. -->
     </style>
 </resources>

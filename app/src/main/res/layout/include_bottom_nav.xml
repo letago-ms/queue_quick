@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Shared bottom navigation bar.
+    Include with: <include layout="@layout/include_bottom_nav" />
+    Access from Kotlin via findViewById<BottomNavigationView>(R.id.bottomNav)
+-->
+<com.google.android.material.bottomnavigation.BottomNavigationView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottomNav"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/qq_surface"
+    android:elevation="0dp"
+    app:elevation="0dp"
+    app:itemIconTint="@color/bottom_nav_item"
+    app:itemTextColor="@color/bottom_nav_item"
+    app:labelVisibilityMode="labeled"
+    app:itemRippleColor="@color/qq_ripple"
+    app:menu="@menu/menu_bottom_nav" />
