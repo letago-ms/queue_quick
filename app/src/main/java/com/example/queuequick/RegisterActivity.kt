@@ -34,6 +34,9 @@ class RegisterActivity : AppCompatActivity() {
         val registerButton = findViewById<Button>(R.id.btnRegister)
         val loginText = findViewById<TextView>(R.id.tvLogin)
 
+        // Password reveal toggle
+        PasswordToggleHelper.attach(R.id.btnToggleRegisterPassword, password, this)
+
         val roles = arrayOf("Patient", "Staff")
         roleSpinner.adapter = ArrayAdapter(
             this,
@@ -95,7 +98,15 @@ class RegisterActivity : AppCompatActivity() {
                     firestore.collection("users").document(uid)
                         .set(userDoc)
                         .addOnSuccessListener {
-                            Toast.makeText(this, "Registration successful", Toast.LENGTH_SHORT).show()
+                            // Sign out the auto-signed-in user so Login shows properly
+                            auth.signOut()
+
+                            Toast.makeText(
+                                this,
+                                "Registration successful. Please sign in.",
+                                Toast.LENGTH_LONG
+                            ).show()
+
                             startActivity(Intent(this, LoginActivity::class.java))
                             finish()
                         }
