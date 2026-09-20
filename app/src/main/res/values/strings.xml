@@ -213,4 +213,9 @@
     <string name="settings_logout">Logout</string>
     <string name="drawer_footer">QueueQuick v1.0</string>
 
+    <string name="nav_staff_home">Home</string>
+    <string name="nav_staff_queue">Queue</string>
+    <string name="nav_staff_qr">QR</string>
+    <string name="nav_staff_alerts">Alerts</string>
+
 </resources>
