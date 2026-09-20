@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.QueueQuick" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/qq_accent</item>
+        <item name="colorPrimaryVariant">@color/qq_accent_muted</item>
+        <item name="colorOnPrimary">@color/qq_background</item>
+        <item name="colorSecondary">@color/qq_accent</item>
+        <item name="colorSecondaryVariant">@color/qq_accent_muted</item>
+        <item name="colorOnSecondary">@color/qq_background</item>
+        <item name="android:colorBackground">@color/qq_background</item>
+        <item name="colorSurface">@color/qq_surface</item>
+        <item name="colorOnSurface">@color/qq_text_primary</item>
+        <item name="android:statusBarColor">@color/qq_background</item>
+        <item name="android:navigationBarColor">@color/qq_background</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="colorControlNormal">@color/qq_text_secondary</item>
+        <item name="android:textColorPrimary">@color/qq_text_primary</item>
+        <item name="android:textColorSecondary">@color/qq_text_secondary</item>
+        <item name="android:textColorHint">@color/qq_text_tertiary</item>
+
+        <!-- Safety net: Material text appearances BottomNavigationView needs -->
+        <item name="textAppearanceCaption">@style/TextAppearance.MaterialComponents.Caption</item>
+        <item name="textAppearanceBody1">@style/TextAppearance.MaterialComponents.Body1</item>
+        <item name="textAppearanceBody2">@style/TextAppearance.MaterialComponents.Body2</item>
+        <item name="textAppearanceButton">@style/TextAppearance.MaterialComponents.Button</item>
+        <item name="textAppearanceHeadline6">@style/TextAppearance.MaterialComponents.Headline6</item>
+        <item name="textAppearanceSubtitle1">@style/TextAppearance.MaterialComponents.Subtitle1</item>
+        <item name="textAppearanceSubtitle2">@style/TextAppearance.MaterialComponents.Subtitle2</item>
+    </style>
+
+    <style name="Theme.QueueQuick.Splash" parent="Theme.QueueQuick">
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+</resources>

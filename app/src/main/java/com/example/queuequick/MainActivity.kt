@@ -7,11 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
-        // Start LoginActivity and finish MainActivity
-        val intent = Intent(this, LoginActivity::class.java)
-        AuthRouter.goToHomeOrLogin(this)
-        startActivity(intent)
+        startActivity(Intent(this, LoginActivity::class.java))
         finish()
     }
 }

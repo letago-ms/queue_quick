@@ -35,6 +35,9 @@ class LoginActivity : AppCompatActivity() {
         val loginButton = findViewById<Button>(R.id.btnLogin)
         val registerText = findViewById<TextView>(R.id.tvRegister)
 
+        // Password reveal toggle
+        PasswordToggleHelper.attach(R.id.btnTogglePassword, password, this)
+
         loginButton.setOnClickListener {
             val emailText = email.text.toString().trim()
             val passwordText = password.text.toString().trim()
@@ -75,7 +78,6 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    /** Look up role from Firestore and send user to the right home screen. */
     private fun routeUserByRole(uid: String) {
         firestore.collection("users").document(uid).get()
             .addOnSuccessListener { doc ->

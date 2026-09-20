@@ -29,8 +29,16 @@
         <activity android:name="com.example.queuequick.QRScannerActivity" />
         <activity android:name="com.example.queuequick.EnterQueueActivity" />
         <activity android:name="com.example.queuequick.ViewQueueActivity" />
-        <activity android:name="com.example.queuequick.StaffHomeActivity" />
         <activity android:name="com.example.queuequick.NotificationsActivity" />
+        <activity android:name="com.example.queuequick.SettingsActivity" />
+
+        <!-- Staff side -->
+        <activity android:name="com.example.queuequick.StaffHomeActivity" />
+        <activity android:name="com.example.queuequick.StaffQueueActivity" />
+        <activity android:name="com.example.queuequick.QRPassActivity" />
+        <activity android:name="com.example.queuequick.StaffAnalyticsActivity" />
+        <activity android:name="com.example.queuequick.StaffNotificationsActivity" />
+        <activity android:name="com.example.queuequick.StaffSettingsActivity" />
 
     </application>
 
