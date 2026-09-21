@@ -22,6 +22,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "queue_quick"
 include(":app")
- 
