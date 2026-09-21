@@ -43,6 +43,8 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.drawerlayout)
     implementation(libs.zxing.core)
+    // For camera scanning
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
     // Firebase
     implementation(platform(libs.firebase.bom))
