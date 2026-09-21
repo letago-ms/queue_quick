@@ -107,6 +107,17 @@
                             android:text="@string/ticket_status_live"
                             android:textSize="@dimen/text_caption"
                             android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txtTicketStatus"
+                            style="@style/QQ.Text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:letterSpacing="0.08"
+                            android:text="@string/ticket_status_live"
+                            android:textSize="@dimen/text_caption"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <TextView

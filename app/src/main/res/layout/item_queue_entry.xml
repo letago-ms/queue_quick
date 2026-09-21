@@ -67,14 +67,14 @@
                     android:textSize="17sp" />
 
                 <TextView
-                    android:id="@+id/txtPatientEmail"
+                    android:id="@+id/txtPatientPriority"
                     style="@style/QQ.Text.Body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="eleanor.v@example.com"
+                    android:text="STANDARD"
                     android:textSize="@dimen/text_caption" />
 
                 <LinearLayout
