@@ -183,7 +183,7 @@ object QueueRepository {
         }
             .addOnSuccessListener { onDone(true) }
             .addOnFailureListener { e ->
-                android.util.Log.e("QueueRepo", "cancelMyEntry failed: ${e.message}", e)
+
                 onDone(false)
             }
     }

@@ -11,11 +11,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
 class PatientHomeActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
+    private var drawerListener: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,17 +43,12 @@ class PatientHomeActivity : AppCompatActivity() {
         // Drawer + bottom nav
         DrawerHelper.setup(this, menuButtonId = R.id.btnOpenMenu)
         BottomNavHelper.setup(this, currentTab = R.id.nav_home)
+        drawerListener = DrawerHelper.bindTicketToDrawer(this)
 
         loadWelcomeMessage(user.uid)
 
-        // Top bar avatar → logout
-        findViewById<ImageView>(R.id.imgHomeAvatar).setOnClickListener {
-            auth.signOut()
-            val i = Intent(this, LoginActivity::class.java)
-            i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(i)
-            finish()
-        }
+        // Top bar avatar → logout (with confirmation)
+        PatientAuthHelper.attachAvatarLogout(this, R.id.imgHomeAvatar)
 
         findViewById<LinearLayout>(R.id.cardEnterQueue).setOnClickListener {
             startActivity(Intent(this, EnterQueueActivity::class.java))
@@ -71,5 +68,11 @@ class PatientHomeActivity : AppCompatActivity() {
                 }
             }
             .addOnFailureListener { /* offline, keep default */ }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        drawerListener?.remove()
+        drawerListener = null
     }
 }

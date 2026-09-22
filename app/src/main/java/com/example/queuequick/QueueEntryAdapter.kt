@@ -11,7 +11,6 @@ import java.util.concurrent.TimeUnit
 
 class QueueEntryAdapter(
     private val onPrimaryAction: (QueueRepository.Entry) -> Unit,
-    private val onHold: (QueueRepository.Entry) -> Unit,
     private val onRemove: (QueueRepository.Entry) -> Unit
 ) : RecyclerView.Adapter<QueueEntryAdapter.VH>() {
 
@@ -43,7 +42,6 @@ class QueueEntryAdapter(
         val txtStatusChip: TextView = itemView.findViewById(R.id.txtStatusChip)
         val txtElapsed: TextView = itemView.findViewById(R.id.txtElapsed)
         val btnPrimary: Button = itemView.findViewById(R.id.btnPrimaryAction)
-        val btnHold: ImageView = itemView.findViewById(R.id.btnHold)
         val btnRemove: ImageView = itemView.findViewById(R.id.btnRemove)
 
         fun bind(entry: QueueRepository.Entry) {
@@ -51,10 +49,11 @@ class QueueEntryAdapter(
             txtName.text = entry.patientName
             txtPriority.text = entry.priority
 
-            // Elapsed time since joined
             val elapsedMs = System.currentTimeMillis() - entry.joinedAt
             val mins = TimeUnit.MILLISECONDS.toMinutes(elapsedMs).coerceAtLeast(0)
             txtElapsed.text = "$mins min"
+
+            val ctx = itemView.context
 
             when (entry.status) {
                 "WAITING" -> {
@@ -63,8 +62,9 @@ class QueueEntryAdapter(
                     txtStatusChip.setBackgroundResource(R.drawable.bg_pill_accent_solid)
                     btnPrimary.text = "Assist"
                     btnPrimary.background =
-                        itemView.context.getDrawable(R.drawable.bg_button_primary_ripple)
-                    btnHold.visibility = View.VISIBLE
+                        ctx.getDrawable(R.drawable.bg_button_primary_ripple)
+                    btnPrimary.setTextColor(ctx.getColor(R.color.qq_white))
+                    btnPrimary.isEnabled = true
                     btnRemove.visibility = View.VISIBLE
                 }
                 "CALLED", "SERVING" -> {
@@ -73,30 +73,36 @@ class QueueEntryAdapter(
                     txtStatusChip.setBackgroundResource(R.drawable.bg_pill_accent_solid)
                     btnPrimary.text = "Complete"
                     btnPrimary.background =
-                        itemView.context.getDrawable(R.drawable.bg_button_secondary)
-                    btnHold.visibility = View.GONE
+                        ctx.getDrawable(R.drawable.bg_button_secondary)
+                    btnPrimary.setTextColor(ctx.getColor(R.color.qq_text_primary))
+                    btnPrimary.isEnabled = true
                     btnRemove.visibility = View.VISIBLE
                 }
                 "DONE" -> {
                     activeBar.visibility = View.INVISIBLE
                     txtStatusChip.text = "DONE"
                     txtStatusChip.setBackgroundResource(R.drawable.bg_pill_dark)
+                    btnPrimary.text = "Complete"
+                    btnPrimary.background =
+                        ctx.getDrawable(R.drawable.bg_button_secondary)
+                    btnPrimary.setTextColor(ctx.getColor(R.color.qq_text_tertiary))
                     btnPrimary.isEnabled = false
-                    btnHold.visibility = View.GONE
                     btnRemove.visibility = View.GONE
                 }
                 "SKIPPED", "CANCELLED" -> {
                     activeBar.visibility = View.INVISIBLE
                     txtStatusChip.text = entry.status
                     txtStatusChip.setBackgroundResource(R.drawable.bg_pill_dark)
+                    btnPrimary.text = entry.status
+                    btnPrimary.background =
+                        ctx.getDrawable(R.drawable.bg_button_secondary)
+                    btnPrimary.setTextColor(ctx.getColor(R.color.qq_text_tertiary))
                     btnPrimary.isEnabled = false
-                    btnHold.visibility = View.GONE
                     btnRemove.visibility = View.GONE
                 }
             }
 
             btnPrimary.setOnClickListener { onPrimaryAction(entry) }
-            btnHold.setOnClickListener { onHold(entry) }
             btnRemove.setOnClickListener { onRemove(entry) }
         }
     }

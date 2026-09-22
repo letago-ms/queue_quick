@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
@@ -33,7 +34,6 @@ class StaffQueueActivity : AppCompatActivity() {
 
         auth = FirebaseAuth.getInstance()
 
-        // Insets
         val main = findViewById<View>(R.id.main)
         ViewCompat.setOnApplyWindowInsetsListener(main) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -50,10 +50,8 @@ class StaffQueueActivity : AppCompatActivity() {
         StaffDrawerHelper.setup(this, menuButtonId = R.id.btnOpenMenu)
         StaffBottomNavHelper.setup(this, currentTab = R.id.nav_staff_queue)
 
-        // RecyclerView
         adapter = QueueEntryAdapter(
             onPrimaryAction = { entry -> onPrimaryAction(entry) },
-            onHold = { entry -> onHold(entry) },
             onRemove = { entry -> onRemove(entry) }
         )
         findViewById<RecyclerView>(R.id.recyclerQueue).apply {
@@ -61,38 +59,33 @@ class StaffQueueActivity : AppCompatActivity() {
             adapter = this@StaffQueueActivity.adapter
         }
 
-        // Call Next button
         findViewById<Button>(R.id.btnCallNext).setOnClickListener { callNext() }
 
-        // Avatar → logout
-        findViewById<ImageView>(R.id.imgStaffAvatar).setOnClickListener {
-            auth.signOut()
-            val i = Intent(this, LoginActivity::class.java)
-            i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(i)
-            finish()
-        }
+        StaffAuthHelper.attachAvatarLogout(this, R.id.imgStaffAvatar)
 
-        // Observe entries live
         entriesListener = QueueRepository.observeAllEntries { list ->
             if (isFinishing || isDestroyed) return@observeAllEntries
             adapter.submit(list)
+
+            // Empty state toggle
+            val emptyState = findViewById<TextView>(R.id.txtQueueEmpty)
+            val recycler = findViewById<RecyclerView>(R.id.recyclerQueue)
+            if (list.isEmpty()) {
+                emptyState.visibility = View.VISIBLE
+                recycler.visibility = View.GONE
+            } else {
+                emptyState.visibility = View.GONE
+                recycler.visibility = View.VISIBLE
+            }
         }
     }
 
-    // WAITING  → call this patient (CALLED)
-    // CALLED   → mark done
-    // DONE     → no-op
     private fun onPrimaryAction(entry: QueueRepository.Entry) {
         when (entry.status) {
             "WAITING" -> callSpecific(entry)
             "CALLED", "SERVING" -> markDone(entry)
             else -> Toast.makeText(this, "No action available", Toast.LENGTH_SHORT).show()
         }
-    }
-
-    private fun onHold(entry: QueueRepository.Entry) {
-        Toast.makeText(this, "Hold isn't implemented yet", Toast.LENGTH_SHORT).show()
     }
 
     private fun onRemove(entry: QueueRepository.Entry) {
@@ -130,28 +123,27 @@ class StaffQueueActivity : AppCompatActivity() {
     }
 
     private fun callSpecific(entry: QueueRepository.Entry) {
-        // Direct call of a specific WAITING entry
-        val doc = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+        FirebaseFirestore.getInstance()
             .collection("queues").document(QueueRepository.DEMO_QUEUE_ID)
             .collection("entries").document(entry.id)
-        doc.update(
-            mapOf(
-                "status" to "CALLED",
-                "calledAt" to System.currentTimeMillis()
-            )
-        ).addOnSuccessListener {
-            NotificationRepository.sendToUser(
-                patientUid = entry.patientUid,
-                title = "You're up!",
-                body = "Ticket Q-${entry.ticketNumber} — please proceed to the desk.",
-                type = "CALLED",
-                entryId = entry.id,
-                ticketNumber = entry.ticketNumber
-            )
-            Toast.makeText(this, "Called Q-${entry.ticketNumber}", Toast.LENGTH_SHORT).show()
-        }.addOnFailureListener {
-            Toast.makeText(this, "Failed to call", Toast.LENGTH_SHORT).show()
-        }
+            .update(
+                mapOf(
+                    "status" to "CALLED",
+                    "calledAt" to System.currentTimeMillis()
+                )
+            ).addOnSuccessListener {
+                NotificationRepository.sendToUser(
+                    patientUid = entry.patientUid,
+                    title = "You're up!",
+                    body = "Ticket Q-${entry.ticketNumber} — please proceed to the desk.",
+                    type = "CALLED",
+                    entryId = entry.id,
+                    ticketNumber = entry.ticketNumber
+                )
+                Toast.makeText(this, "Called Q-${entry.ticketNumber}", Toast.LENGTH_SHORT).show()
+            }.addOnFailureListener {
+                Toast.makeText(this, "Failed to call", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun markDone(entry: QueueRepository.Entry) {

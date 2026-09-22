@@ -37,12 +37,6 @@ object StaffBottomNavHelper {
                     }
                     true
                 }
-                R.id.nav_staff_alerts -> {
-                    if (activity !is StaffNotificationsActivity) {
-                        activity.startActivity(Intent(activity, StaffNotificationsActivity::class.java))
-                    }
-                    true
-                }
                 else -> false
             }
         }

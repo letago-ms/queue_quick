@@ -45,6 +45,8 @@ dependencies {
     implementation(libs.zxing.core)
     // For camera scanning
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    // CHART
+    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
 
     // Firebase
     implementation(platform(libs.firebase.bom))

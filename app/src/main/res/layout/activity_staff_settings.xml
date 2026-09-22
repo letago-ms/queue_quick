@@ -1094,7 +1094,7 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <include
-        layout="@layout/nav_drawer_content_staff"
+        layout="@layout/nav_drawer_content"
         android:layout_width="308dp"
         android:layout_height="match_parent"
         android:layout_gravity="start" />

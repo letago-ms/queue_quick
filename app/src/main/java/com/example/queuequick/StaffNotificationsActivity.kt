@@ -29,6 +29,6 @@ class StaffNotificationsActivity : AppCompatActivity() {
         }
 
         StaffDrawerHelper.setup(this, menuButtonId = R.id.btnOpenMenu)
-        StaffBottomNavHelper.setup(this, currentTab = R.id.nav_staff_alerts)
+
     }
 }
