@@ -2,6 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -10,15 +17,39 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:theme="@style/Theme.QueueQuick">
+
         <activity
-            android:name=".MainActivity"
-            android:exported="true">
+            android:name="com.example.queuequick.SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.QueueQuick.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="com.example.queuequick.MainActivity"
+            android:exported="false" />
+
+        <activity android:name="com.example.queuequick.LoginActivity" />
+        <activity android:name="com.example.queuequick.RegisterActivity" />
+        <activity android:name="com.example.queuequick.PatientHomeActivity" />
+        <activity android:name="com.example.queuequick.QRScannerActivity" />
+        <activity android:name="com.example.queuequick.EnterQueueActivity" />
+        <activity android:name="com.example.queuequick.ViewQueueActivity" />
+        <activity android:name="com.example.queuequick.NotificationsActivity" />
+        <activity android:name="com.example.queuequick.SettingsActivity" />
+
+        <!-- Staff side -->
+        <activity android:name="com.example.queuequick.StaffHomeActivity" />
+        <activity android:name="com.example.queuequick.StaffQueueActivity" />
+        <activity android:name="com.example.queuequick.QRPassActivity" />
+        <activity android:name="com.example.queuequick.StaffAnalyticsActivity" />
+        <activity android:name="com.example.queuequick.StaffNotificationsActivity" />
+        <activity android:name="com.example.queuequick.StaffSettingsActivity" />
+
     </application>
 
 </manifest>

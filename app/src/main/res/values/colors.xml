@@ -1,5 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+
+    <!-- ============ Surfaces ============ -->
+    <color name="qq_background">#0D0D0D</color>
+    <color name="qq_surface">#1A1A1A</color>
+    <color name="qq_surface_high">#262626</color>
+    <color name="qq_input">#212121</color>
+    <color name="qq_divider">#2E2E2E</color>
+    <color name="qq_chip_neutral">#333333</color>
+    <color name="qq_ripple">#33FFFFFF</color>
+
+    <!-- ============ Text ============ -->
+    <color name="qq_on_background">#FFFFFF</color>
+    <color name="qq_text_primary">#F2F2F2</color>
+    <color name="qq_text_secondary">#B3B3B3</color>
+    <color name="qq_text_tertiary">#808080</color>
+    <color name="qq_text_disabled">#5C5C5C</color>
+
+    <!-- ============ Accent (queue live / success) ============ -->
+    <color name="qq_accent">#2ECC71</color>
+    <color name="qq_accent_muted">#1E6B41</color>
+    <color name="qq_accent_surface">#14251C</color>
+    <color name="qq_gradient_glow">#16301F</color>
+
+    <!-- ============ Alert / danger ============ -->
+    <color name="qq_danger">#E05C5C</color>
+    <color name="qq_danger_stroke">#5C2A2A</color>
+    <color name="qq_danger_surface">#2A1616</color>
+    <color name="qq_alert_surface">#2A1414</color>
+    <color name="qq_alert_stroke">#4D2020</color>
+
+    <!-- ============ Status labels ============ -->
+    <color name="qq_status_waiting">#8C8C8C</color>
+    <color name="qq_status_assisting">#2ECC71</color>
+    <color name="qq_status_delayed">#6E6E6E</color>
+
+    <!-- ============ Basic Colors ============ -->
+    <color name="qq_red">#E05C5C</color>
+    <color name="qq_green">#2ECC71</color>
+    <color name="qq_black">#000000</color>
+    <color name="qq_white">#FFFFFF</color>
+    <color name="qq_stroke">#2E2E2E</color>
+
+    <!-- Additional required colors -->
+    <color name="qq_red_surface">#2A1616</color>
+    <color name="qq_red_stroke">#5C2A2A</color>
+    <color name="qq_green_surface">#14251C</color>
+    <color name="qq_green_stroke">#1E6B41</color>
+    <color name="qq_green_pill">#2ECC71</color>
+    <color name="qq_pill_grey">#333333</color>
+    <color name="qq_green_glow">#16301F</color>
+
 </resources>
