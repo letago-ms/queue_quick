@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Screen 07 — Notifications. Host: NotificationsActivity -->
 <androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -14,13 +15,13 @@
         android:layout_height="match_parent"
         android:background="@color/qq_background">
 
-        <!-- Menu button -->
+        <!-- Top bar -->
         <ImageButton
             android:id="@+id/btnOpenMenu"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_marginStart="@dimen/screen_padding"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="16dp"
             android:background="@drawable/bg_logo_tile"
             android:contentDescription="@string/cd_menu"
             android:padding="8dp"
@@ -29,16 +30,28 @@
             app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/qq_text_primary" />
 
+        <ImageView
+            android:id="@+id/imgBrandLogo"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="10dp"
+            android:contentDescription="@string/cd_brand_logo"
+            android:scaleType="fitCenter"
+            android:src="@drawable/logo"
+            app:layout_constraintBottom_toBottomOf="@id/btnOpenMenu"
+            app:layout_constraintStart_toEndOf="@id/btnOpenMenu"
+            app:layout_constraintTop_toTopOf="@id/btnOpenMenu" />
+
         <TextView
             android:id="@+id/txtNotificationsTitle"
             style="@style/QQ.Text.Section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="8dp"
             android:text="@string/notifications_title"
             android:textSize="18sp"
             app:layout_constraintBottom_toBottomOf="@id/btnOpenMenu"
-            app:layout_constraintStart_toEndOf="@id/btnOpenMenu"
+            app:layout_constraintStart_toEndOf="@id/imgBrandLogo"
             app:layout_constraintTop_toTopOf="@id/btnOpenMenu" />
 
         <ImageView
@@ -50,11 +63,12 @@
             android:contentDescription="@string/cd_mark_all_read"
             android:padding="11dp"
             android:src="@drawable/ic_check_double"
-            app:layout_constraintBottom_toBottomOf="@id/txtNotificationsTitle"
+            app:layout_constraintBottom_toBottomOf="@id/btnOpenMenu"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/txtNotificationsTitle"
+            app:layout_constraintTop_toTopOf="@id/btnOpenMenu"
             app:tint="@color/qq_text_primary" />
 
+        <!-- RecyclerView -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerNotifications"
             android:layout_width="0dp"
@@ -68,9 +82,24 @@
             app:layout_constraintBottom_toTopOf="@id/bottomNav"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/txtNotificationsTitle"
+            app:layout_constraintTop_toBottomOf="@id/btnOpenMenu"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:listitem="@layout/item_notification" />
+
+        <!-- Empty state -->
+        <TextView
+            android:id="@+id/txtNotificationsEmpty"
+            style="@style/QQ.Text.Body"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:gravity="center"
+            android:text="You have no notifications"
+            android:textColor="@color/qq_text_secondary"
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="@id/bottomNav"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnOpenMenu" />
 
         <include
             android:id="@+id/bottomNav"

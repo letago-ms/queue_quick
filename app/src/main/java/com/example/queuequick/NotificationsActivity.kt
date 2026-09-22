@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -57,7 +58,7 @@ class NotificationsActivity : AppCompatActivity() {
             }
         )
 
-        //  Attach adapter to RecyclerView
+        // Attach adapter to RecyclerView
         findViewById<RecyclerView>(R.id.recyclerNotifications).apply {
             layoutManager = LinearLayoutManager(this@NotificationsActivity)
             adapter = this@NotificationsActivity.adapter
@@ -79,6 +80,16 @@ class NotificationsActivity : AppCompatActivity() {
         listener = NotificationRepository.observeMyNotifications(uid) { list ->
             if (isFinishing || isDestroyed) return@observeMyNotifications
             adapter.submit(list)
+
+            val emptyState = findViewById<TextView>(R.id.txtNotificationsEmpty)
+            val recycler = findViewById<RecyclerView>(R.id.recyclerNotifications)
+            if (list.isEmpty()) {
+                emptyState.visibility = View.VISIBLE
+                recycler.visibility = View.GONE
+            } else {
+                emptyState.visibility = View.GONE
+                recycler.visibility = View.VISIBLE
+            }
         }
     }
 

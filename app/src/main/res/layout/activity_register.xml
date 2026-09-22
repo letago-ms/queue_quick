@@ -19,13 +19,11 @@
         android:paddingBottom="32dp">
 
         <ImageView
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:background="@drawable/bg_logo_tile"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
             android:contentDescription="@string/cd_brand_logo"
-            android:padding="12dp"
-            android:src="@drawable/ic_qr"
-            app:tint="@color/qq_on_background" />
+            android:scaleType="fitCenter"
+            android:src="@drawable/logo" />
 
         <TextView
             style="@style/QQ.Text.Title"

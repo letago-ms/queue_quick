@@ -20,13 +20,18 @@
         android:theme="@style/Theme.QueueQuick">
 
         <activity
-            android:name="com.example.queuequick.MainActivity"
-            android:exported="true">
+            android:name="com.example.queuequick.SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.QueueQuick.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="com.example.queuequick.MainActivity"
+            android:exported="false" />
 
         <activity android:name="com.example.queuequick.LoginActivity" />
         <activity android:name="com.example.queuequick.RegisterActivity" />

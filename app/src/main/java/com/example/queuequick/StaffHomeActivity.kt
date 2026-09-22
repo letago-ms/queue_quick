@@ -14,11 +14,13 @@ import androidx.core.view.updatePadding
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
 class StaffHomeActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
+    private var entriesListener: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,7 +30,6 @@ class StaffHomeActivity : AppCompatActivity() {
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
 
-        // Insets: top/left/right on main, bottom on the nav bar
         val main = findViewById<View>(R.id.main)
         ViewCompat.setOnApplyWindowInsetsListener(main) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -52,10 +53,8 @@ class StaffHomeActivity : AppCompatActivity() {
         StaffDrawerHelper.setup(this, menuButtonId = R.id.btnOpenMenu)
         StaffBottomNavHelper.setup(this, currentTab = R.id.nav_staff_home)
 
-        // Greet by name
         loadGreeting(user.uid)
 
-        // Action cards
         findViewById<LinearLayout>(R.id.cardManageQueue).setOnClickListener {
             startActivity(Intent(this, StaffQueueActivity::class.java))
         }
@@ -66,19 +65,41 @@ class StaffHomeActivity : AppCompatActivity() {
             startActivity(Intent(this, StaffAnalyticsActivity::class.java))
         }
 
-        // Avatar → logout
-        findViewById<ImageView>(R.id.imgStaffAvatar).setOnClickListener {
-            auth.signOut()
-            val i = Intent(this, LoginActivity::class.java)
-            i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(i)
-            finish()
-        }
+        StaffAuthHelper.attachAvatarLogout(this, R.id.imgStaffAvatar)
+
+        // Live stats
+        entriesListener = db.collection("queues")
+            .document(QueueRepository.DEMO_QUEUE_ID)
+            .collection("entries")
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) return@addSnapshotListener
+                if (isFinishing || isDestroyed) return@addSnapshotListener
+
+                val waiting = snap.documents.count {
+                    it.getString("status") == "WAITING"
+                }
+                val done = snap.documents.count {
+                    it.getString("status") == "DONE"
+                }
+
+                findViewById<TextView>(R.id.txtStatInQueue).text = waiting.toString()
+                findViewById<TextView>(R.id.txtStatSeenToday).text = done.toString()
+
+                // Avg wait = waiting * avgServiceMinutes
+                db.collection("queues").document(QueueRepository.DEMO_QUEUE_ID).get()
+                    .addOnSuccessListener { doc ->
+                        val avgService = doc.getLong("avgServiceMinutes") ?: 10L
+                        val avgWait = waiting * avgService
+                        findViewById<TextView>(R.id.txtStatAvgWait).text = "${avgWait}m"
+
+                        val nextTicket = doc.getLong("nextTicketNumber") ?: 1L
+                        findViewById<TextView>(R.id.txtStatPeakHour).text = "Q-$nextTicket"
+                    }
+            }
     }
 
     private fun loadGreeting(uid: String) {
         val greeting = findViewById<TextView>(R.id.txtStaffGreeting)
-        val subtitle = findViewById<TextView>(R.id.txtStaffSubtitle)
         db.collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
                 val name = doc.getString("name").orEmpty()
@@ -87,8 +108,12 @@ class StaffHomeActivity : AppCompatActivity() {
                     val display = if (surname.isNotEmpty()) "$name $surname" else name
                     greeting.text = "Good morning, $display"
                 }
-                // else: leave default from XML
             }
-            .addOnFailureListener { /* offline — keep default */ }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        entriesListener?.remove()
+        entriesListener = null
     }
 }

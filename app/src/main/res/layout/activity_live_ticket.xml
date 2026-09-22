@@ -29,15 +29,27 @@
             app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/qq_text_primary" />
 
+        <ImageView
+            android:id="@+id/imgBrandLogo"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="10dp"
+            android:contentDescription="@string/cd_brand_logo"
+            android:scaleType="fitCenter"
+            android:src="@drawable/logo"
+            app:layout_constraintBottom_toBottomOf="@id/btnOpenMenu"
+            app:layout_constraintStart_toEndOf="@id/btnOpenMenu"
+            app:layout_constraintTop_toTopOf="@id/btnOpenMenu" />
+
         <TextView
             android:id="@+id/txtAppName"
             style="@style/QQ.Text.Section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
             android:text="@string/app_name"
             app:layout_constraintBottom_toBottomOf="@id/btnOpenMenu"
-            app:layout_constraintStart_toEndOf="@id/btnOpenMenu"
+            app:layout_constraintStart_toEndOf="@id/imgBrandLogo"
             app:layout_constraintTop_toTopOf="@id/btnOpenMenu" />
 
         <ImageView
@@ -97,16 +109,6 @@
                             android:layout_width="8dp"
                             android:layout_height="8dp"
                             android:background="@drawable/bg_dot_accent" />
-
-                        <TextView
-                            style="@style/QQ.Text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:letterSpacing="0.08"
-                            android:text="@string/ticket_status_live"
-                            android:textSize="@dimen/text_caption"
-                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/txtTicketStatus"

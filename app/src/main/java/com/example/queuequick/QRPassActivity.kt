@@ -41,6 +41,9 @@ class QRPassActivity : AppCompatActivity() {
         StaffDrawerHelper.setup(this, menuButtonId = R.id.btnOpenMenu)
         StaffBottomNavHelper.setup(this, currentTab = R.id.nav_staff_qr)
 
+        // ✅ Avatar wiring — outside the coroutine, in onCreate
+        StaffAuthHelper.attachAvatarLogout(this, R.id.imgStaffAvatar)
+
         // Load the QR code from the API
         loadQrCode(QueueRepository.DEMO_QUEUE_ID, 300)
     }

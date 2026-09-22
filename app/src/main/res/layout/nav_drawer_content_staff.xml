@@ -246,38 +246,7 @@
                 android:layout_marginTop="18dp"
                 android:text="PREFERENCES" />
 
-            <!-- Notifications -->
-            <LinearLayout
-                android:id="@+id/rowStaffDrawerNotifications"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp">
 
-                <ImageView
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_pill_dark"
-                    android:contentDescription="@null"
-                    android:padding="9dp"
-                    android:src="@drawable/ic_bell"
-                    app:tint="@color/qq_text_secondary" />
-
-                <TextView
-                    style="@style/QQ.Text"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:text="Notifications"
-                    android:textSize="@dimen/text_body" />
-            </LinearLayout>
 
             <!-- Settings -->
             <LinearLayout

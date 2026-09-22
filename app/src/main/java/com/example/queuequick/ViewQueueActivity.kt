@@ -3,7 +3,6 @@ package com.example.queuequick
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -18,10 +17,12 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 
+
 class ViewQueueActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
+    private var drawerListener: ListenerRegistration? = null
 
     private var entryListener: ListenerRegistration? = null
     private var positionListener: ListenerRegistration? = null
@@ -53,23 +54,14 @@ class ViewQueueActivity : AppCompatActivity() {
         }
 
         DrawerHelper.setup(this, menuButtonId = R.id.btnOpenMenu)
+        drawerListener = DrawerHelper.bindTicketToDrawer(this)
         BottomNavHelper.setup(this, currentTab = R.id.nav_bookings)
 
         // Cancel
         findViewById<LinearLayout>(R.id.btnCancelTicket).setOnClickListener { confirmCancel() }
 
-        // Avatar logout
-        findViewById<ImageView>(R.id.imgAvatar).setOnClickListener {
-            entryListener?.remove()
-            positionListener?.remove()
-            entryListener = null
-            positionListener = null
-            auth.signOut()
-            val i = Intent(this, LoginActivity::class.java)
-            i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(i)
-            finish()
-        }
+        // Avatar logout (with confirmation)
+        PatientAuthHelper.attachAvatarLogout(this, R.id.imgAvatar)
 
         val uid = auth.currentUser?.uid
         if (uid == null) {
@@ -86,12 +78,12 @@ class ViewQueueActivity : AppCompatActivity() {
                     doc.getString("departmentName") ?: ""
                 findViewById<TextView>(R.id.txtDepartmentLocation).text =
                     doc.getString("location") ?: ""
-                // Re-render wait with the new avg
                 bindPosition(lastAheadCount)
             }
 
         // Observe my entry live
         entryListener = QueueRepository.observeMyEntry(uid) { entry ->
+            if (isFinishing || isDestroyed) return@observeMyEntry
             myEntry = entry
             if (entry == null) {
                 Toast.makeText(this, "You're not in the queue yet", Toast.LENGTH_SHORT).show()
@@ -101,7 +93,6 @@ class ViewQueueActivity : AppCompatActivity() {
             }
             bindEntry(entry)
 
-            // Restart position listener tied to the current ticket number
             positionListener?.remove()
             positionListener = QueueRepository.observeWaitingAhead(entry.ticketNumber) { ahead ->
                 if (isFinishing || isDestroyed) return@observeWaitingAhead
@@ -124,9 +115,7 @@ class ViewQueueActivity : AppCompatActivity() {
                 statusView.text = "YOU'RE UP!"
                 statusView.setTextColor(getColor(R.color.qq_accent))
             }
-            "DONE" -> {
-                statusView.text = "COMPLETED"
-            }
+            "DONE" -> statusView.text = "COMPLETED"
             "CANCELLED" -> {
                 Toast.makeText(this, "This ticket was cancelled", Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this, PatientHomeActivity::class.java))
@@ -137,13 +126,12 @@ class ViewQueueActivity : AppCompatActivity() {
 
     private fun bindPosition(ahead: Int) {
         lastAheadCount = ahead
-        val position = ahead + 1
-        findViewById<TextView>(R.id.txtPosition).text = "Position $position"
+        findViewById<TextView>(R.id.txtPosition).text = "Position ${ahead + 1}"
 
         val waitMinutes = ahead * avgServiceMinutes
         findViewById<TextView>(R.id.txtEstimatedWait).text =
             if (waitMinutes <= 0) "You're next!"
-            else "Est. wait: $waitMinutes mins"
+            else "Est. wait: ${FormattingHelper.formatMinutes(waitMinutes)}"
     }
 
     private fun confirmCancel() {
@@ -162,6 +150,7 @@ class ViewQueueActivity : AppCompatActivity() {
             return
         }
         QueueRepository.cancelMyEntry(entry.id) { ok ->
+            if (isFinishing || isDestroyed) return@cancelMyEntry
             if (ok) {
                 Toast.makeText(this, "Ticket cancelled", Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this, PatientHomeActivity::class.java))
@@ -176,7 +165,9 @@ class ViewQueueActivity : AppCompatActivity() {
         super.onStop()
         entryListener?.remove()
         positionListener?.remove()
+        drawerListener?.remove()
         entryListener = null
         positionListener = null
+        drawerListener = null
     }
 }
