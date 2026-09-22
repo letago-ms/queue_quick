@@ -113,11 +113,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
-            <!-- Bottom hint -->
+            <!-- Top hint (moved from bottom so it doesn't overlap ZXing's status text) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
+                android:layout_gravity="top"
                 android:background="#CC000000"
                 android:gravity="center"
                 android:orientation="horizontal"

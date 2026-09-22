@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="St. Jude OPD"
+                android:text="Hillbrow Health Care"
                 android:textColor="@color/qq_accent"
                 android:textSize="@dimen/text_caption" />
         </LinearLayout>
@@ -325,7 +325,7 @@
                     android:paddingTop="4dp"
                     android:paddingEnd="8dp"
                     android:paddingBottom="4dp"
-                    android:text="3"
+                    android:visibility="gone"
                     android:textAlignment="center"
                     android:textColor="@color/qq_accent"
                     android:textSize="@dimen/text_caption"

@@ -6,14 +6,14 @@
         android:title="@string/nav_home" />
     <item
         android:id="@+id/nav_bookings"
-        android:icon="@drawable/ic_calendar"
+        android:icon="@drawable/ic_people"
         android:title="@string/nav_bookings" />
     <item
         android:id="@+id/nav_live"
-        android:icon="@drawable/ic_live"
+        android:icon="@drawable/ic_scan"
         android:title="@string/nav_live" />
     <item
         android:id="@+id/nav_records"
-        android:icon="@drawable/ic_records"
+        android:icon="@drawable/ic_bell"
         android:title="@string/nav_records" />
 </menu>
