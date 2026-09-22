@@ -3,7 +3,11 @@ package com.example.queuequick
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
+import android.widget.EditText
 import android.widget.RadioButton
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -12,10 +16,12 @@ import androidx.core.view.updatePadding
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class StaffSettingsActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
+    private lateinit var db: FirebaseFirestore
     private var loadingPrefs = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,6 +30,7 @@ class StaffSettingsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_staff_settings)
 
         auth = FirebaseAuth.getInstance()
+        db = FirebaseFirestore.getInstance()
 
         // Insets
         val main = findViewById<View>(R.id.main)
@@ -49,8 +56,70 @@ class StaffSettingsActivity : AppCompatActivity() {
             return
         }
 
+        loadUserProfile(uid)
+        loadFacilityInfo()
+
         wireToggles(uid)
         loadPreferences(uid)
+
+        findViewById<Button>(R.id.btnSaveProfile).setOnClickListener {
+            Toast.makeText(this, "Saving profile — coming soon", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<View?>(R.id.btnUpdatePhoto)?.setOnClickListener {
+            Toast.makeText(this, "Photo upload — coming soon", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<View?>(R.id.rowChangePassword)?.setOnClickListener {
+            Toast.makeText(this, "Change password — coming soon", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<View?>(R.id.btnLogout)?.setOnClickListener {
+            StaffAuthHelper.confirmAndLogout(this)
+        }
+    }
+
+    private fun loadUserProfile(uid: String) {
+        db.collection("users").document(uid).get()
+            .addOnSuccessListener { doc ->
+                if (isFinishing || isDestroyed) return@addOnSuccessListener
+                if (!doc.exists()) return@addOnSuccessListener
+
+                val name = doc.getString("name").orEmpty()
+                val surname = doc.getString("surname").orEmpty()
+                val email = doc.getString("email").orEmpty()
+                val fullName = listOf(name, surname).filter { it.isNotEmpty() }
+                    .joinToString(" ").ifEmpty { "Staff" }
+
+                findViewById<TextView>(R.id.txtProfileName).text = fullName
+                findViewById<EditText>(R.id.edtLegalName).setText(fullName)
+                findViewById<EditText>(R.id.edtProfileEmail).setText(email)
+
+                val shortId = uid.takeLast(6).uppercase()
+                findViewById<TextView>(R.id.txtHospitalFile).text =
+                    "Staff ID: #ST-$shortId"
+            }
+            .addOnFailureListener { /* offline */ }
+    }
+
+    private fun loadFacilityInfo() {
+        db.collection("queues").document(QueueRepository.DEMO_QUEUE_ID).get()
+            .addOnSuccessListener { doc ->
+                if (isFinishing || isDestroyed) return@addOnSuccessListener
+                if (!doc.exists()) return@addOnSuccessListener
+
+                val facility = doc.getString("facilityName").orEmpty()
+                val location = doc.getString("location").orEmpty()
+                val dept = doc.getString("departmentName").orEmpty()
+
+                if (facility.isNotEmpty()) {
+                    findViewById<TextView>(R.id.txtLinkedFacility).text = facility
+                    findViewById<TextView>(R.id.txtFacilityChip).text = facility
+                }
+                val detail = listOf(dept, location).filter { it.isNotEmpty() }
+                    .joinToString(" • ")
+                if (detail.isNotEmpty()) {
+                    findViewById<TextView>(R.id.txtLinkedFacilityAddress).text = detail
+                }
+            }
+            .addOnFailureListener { /* keep defaults */ }
     }
 
     private fun wireToggles(uid: String) {

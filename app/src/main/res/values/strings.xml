@@ -134,7 +134,7 @@
 
     <string name="settings_facility">Linked Medical Facility</string>
     <string name="facility_status_active">Network Active</string>
-    <string name="action_logout">Log Out of Patient Portal</string>
+    <string name="action_logout">Log Out of Portal</string>
     <string name="settings_build_info">QueueQuick Hospital System • v2.4.1</string>
     <string name="settings_build_region">ZA Regional Build • POPIA Compliant Encrypted Storage</string>
 
