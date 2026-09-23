@@ -3,11 +3,11 @@
 
     <string name="app_name">QueueQuick</string>
 
-    <!-- ============ Splash ============ -->
+    <!--  Splash  -->
     <string name="splash_loading">LOADING QUEUE</string>
     <string name="cd_brand_logo">QueueQuick brand logo</string>
 
-    <!-- ============ Sign in ============ -->
+    <!--  Sign in  -->
     <string name="login_title">Welcome Back</string>
     <string name="login_subtitle">Sign in to manage your queues.</string>
     <string name="hint_email">Email Address</string>
@@ -17,7 +17,7 @@
     <string name="label_or_continue_with">OR CONTINUE WITH</string>
     <string name="action_create_account">Create Account</string>
 
-    <!-- ============ Register ============ -->
+    <!--  Register -->
     <string name="register_title">Create Account</string>
     <string name="register_subtitle">Join QueueQuick to manage your time efficiently.</string>
     <string name="label_full_name">Full Name</string>
@@ -32,7 +32,7 @@
     <string name="action_sign_in_short">Sign In</string>
     <string name="cd_toggle_password">Show or hide password</string>
 
-    <!-- ============ Patient home ============ -->
+    <!--  Patient home  -->
     <string name="home_welcome_title">Welcome to QueueQuick</string>
     <string name="home_welcome_body">Join and monitor the hospital queue digitally for a seamless experience.</string>
     <string name="home_enter_queue_title">Enter Queue</string>
@@ -40,9 +40,9 @@
     <string name="home_view_queue_title">View Queue</string>
     <string name="home_view_queue_body">Check current position and estimated wait time.</string>
 
-    <!-- ============ Facility detail ============ -->
-    <string name="facility_name">City General Hospital</string>
-    <string name="facility_address">123 Medical Center Dr, Downtown</string>
+    <!-- Facility detail  -->
+    <string name="facility_name">Hillbrow Community Health Care Centre</string>
+    <string name="facility_address">51 Klein Street Hillbrow 2001</string>
     <string name="facility_hours">Open today: 8:00 AM - 8:00 PM</string>
     <string name="status_accepting_entries">ACCEPTING ENTRIES</string>
     <string name="label_est_wait">EST. WAIT</string>
@@ -53,7 +53,7 @@
     <string name="cd_back">Back</string>
     <string name="cd_share">Share</string>
 
-    <!-- ============ Live ticket ============ -->
+    <!--  Live ticket  -->
     <string name="ticket_status_live">LIVE</string>
     <string name="ticket_label_number">Your Queue Number</string>
     <string name="ticket_label_position">Position 4</string>
@@ -73,7 +73,7 @@
     <string name="header_yesterday">Yesterday</string>
     <string name="action_view_receipt">View Receipt</string>
 
-    <!-- ============ Staff queue management ============ -->
+    <!-- Staff queue management  -->
     <string name="staff_title">Queue Management</string>
     <string name="staff_live_updates">Live Updates Active</string>
     <string name="action_call_next">Call Next Patient</string>
@@ -86,7 +86,7 @@
     <string name="cd_hold">Place on hold</string>
     <string name="cd_remove">Remove from queue</string>
 
-    <!-- ============ Settings ============ -->
+    <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_subtitle">Account &amp; App Preferences</string>
     <string name="settings_personal_details">Personal Details</string>
@@ -134,11 +134,11 @@
 
     <string name="settings_facility">Linked Medical Facility</string>
     <string name="facility_status_active">Network Active</string>
-    <string name="action_logout">Log Out of Patient Portal</string>
+    <string name="action_logout">Log Out of Portal</string>
     <string name="settings_build_info">QueueQuick Hospital System • v2.4.1</string>
     <string name="settings_build_region">ZA Regional Build • POPIA Compliant Encrypted Storage</string>
 
-    <!-- ============ Navigation drawer ============ -->
+    <!--  Navigation drawer  -->
     <string name="drawer_checkin_eyebrow">INSTANT TICKET CHECK-IN</string>
     <string name="drawer_scan_title">Scan Queue QR Code</string>
     <string name="drawer_scan_body">Scan reception desk or kiosk QR code to instantly join the clinic queue.</string>
@@ -159,11 +159,11 @@
     <string name="drawer_hotline">Triage Hotline</string>
     <string name="drawer_hotline_sub">Desk Ext: 109</string>
     <string name="action_call_nurse">Call Nurse</string>
-    <string name="drawer_footer_version">QueueQuick v2.4.1 • St. Jude Hospital</string>
+    <string name="drawer_footer_version">QueueQuick v2.4.1 • Hillbrow Community Health Care Centre</string>
     <string name="drawer_footer_compliance">POPIA Encrypted Healthcare Portal</string>
     <string name="cd_close_drawer">Close menu</string>
 
-    <!-- ============ QR pass / kiosk ============ -->
+    <!--  QR pass / kiosk  -->
     <string name="qr_title">Queue QR Pass</string>
     <string name="qr_counter">Counter Desk 04</string>
     <string name="qr_kiosk_active">Kiosk Active</string>
@@ -192,9 +192,9 @@
 
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
-    <string name="nav_bookings">Bookings</string>
-    <string name="nav_live">Live</string>
-    <string name="nav_records">Records</string>
+    <string name="nav_bookings">Queue</string>
+    <string name="nav_live">Scanner</string>
+    <string name="nav_records">Notifications</string>
 
     <!-- Additional required strings -->
     <string name="cd_menu">Menu</string>

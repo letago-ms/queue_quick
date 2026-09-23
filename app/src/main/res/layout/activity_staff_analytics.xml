@@ -14,7 +14,6 @@
         android:layout_height="match_parent"
         android:background="@color/qq_background">
 
-        <!-- Top bar -->
         <ImageButton
             android:id="@+id/btnOpenMenu"
             android:layout_width="36dp"
@@ -72,7 +71,7 @@
                 android:paddingEnd="@dimen/screen_padding"
                 android:paddingBottom="24dp">
 
-                <!-- Header row: title + date range -->
+                <!-- Header row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -87,33 +86,14 @@
                         android:text="Analytics"
                         android:textSize="22sp" />
 
-                    <LinearLayout
+                    <Spinner
+                        android:id="@+id/spinnerDateRange"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="40dp"
                         android:background="@drawable/bg_card"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
                         android:paddingStart="12dp"
-                        android:paddingTop="8dp"
                         android:paddingEnd="12dp"
-                        android:paddingBottom="8dp">
-
-                        <ImageView
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_calendar"
-                            app:tint="@color/qq_text_secondary" />
-
-                        <TextView
-                            android:id="@+id/txtDateRange"
-                            style="@style/QQ.Text"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:text="Last 7 Days"
-                            android:textSize="@dimen/text_caption" />
-                    </LinearLayout>
+                        android:popupBackground="@color/qq_surface_high" />
                 </LinearLayout>
 
                 <!-- 2x2 stat tiles -->
@@ -139,20 +119,13 @@
                             android:textColor="@color/qq_text_secondary" />
 
                         <TextView
+                            android:id="@+id/txtTotalPatients"
                             style="@style/QQ.Text.Section"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="1,248"
+                            android:text="—"
                             android:textSize="26sp" />
-
-                        <TextView
-                            style="@style/QQ.Text.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="↑ +12%"
-                            android:textColor="@color/qq_accent" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -172,20 +145,13 @@
                             android:textColor="@color/qq_text_secondary" />
 
                         <TextView
+                            android:id="@+id/txtAvgWait"
                             style="@style/QQ.Text.Section"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="18m"
+                            android:text="—"
                             android:textSize="26sp" />
-
-                        <TextView
-                            style="@style/QQ.Text.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="↓ -2m"
-                            android:textColor="@color/qq_accent" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -211,12 +177,13 @@
                             android:textColor="@color/qq_text_secondary" />
 
                         <TextView
+                            android:id="@+id/txtPeakHours"
                             style="@style/QQ.Text.Section"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="10 AM - 2 PM"
-                            android:textSize="20sp" />
+                            android:text="—"
+                            android:textSize="18sp" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -236,24 +203,17 @@
                             android:textColor="@color/qq_text_secondary" />
 
                         <TextView
+                            android:id="@+id/txtCompletionRate"
                             style="@style/QQ.Text.Section"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="94%"
+                            android:text="—"
                             android:textSize="26sp" />
-
-                        <TextView
-                            style="@style/QQ.Text.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="↑ +1.5%"
-                            android:textColor="@color/qq_accent" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Daily patient volume (chart placeholder) -->
+                <!-- Line chart: daily volume -->
                 <TextView
                     style="@style/QQ.Text.Section"
                     android:layout_width="wrap_content"
@@ -262,41 +222,21 @@
                     android:text="Daily Patient Volume"
                     android:textSize="@dimen/text_body" />
 
-                <LinearLayout
-                    android:id="@+id/cardDailyVolume"
+                <com.github.mikephil.charting.charts.LineChart
+                    android:id="@+id/chartDailyVolume"
                     android:layout_width="match_parent"
                     android:layout_height="200dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_card"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="12dp" />
 
-                    <!-- Placeholder: swap for a real chart library later -->
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:alpha="0.5"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_dashboard"
-                        app:tint="@color/qq_text_secondary" />
-
-                    <TextView
-                        style="@style/QQ.Text.Caption"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Line chart loads here"
-                        android:textColor="@color/qq_text_secondary" />
-                </LinearLayout>
-
-                <!-- Service distribution (donut placeholder) -->
+                <!-- Pie chart: priority distribution -->
                 <TextView
                     style="@style/QQ.Text.Section"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="28dp"
-                    android:text="Service Distribution"
+                    android:text="Priority Distribution"
                     android:textSize="@dimen/text_body" />
 
                 <LinearLayout
@@ -304,87 +244,28 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_card"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="18dp">
+                    android:padding="16dp"
+                    android:orientation="horizontal">
 
-                    <ImageView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        android:alpha="0.5"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_dashboard"
-                        app:tint="@color/qq_accent" />
+                    <com.github.mikephil.charting.charts.PieChart
+                        android:id="@+id/chartPriority"
+                        android:layout_width="140dp"
+                        android:layout_height="140dp" />
 
                     <LinearLayout
+                        android:id="@+id/containerLegend"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="18dp"
+                        android:layout_marginStart="16dp"
                         android:layout_weight="1"
+                        android:gravity="center_vertical"
                         android:orientation="vertical">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                style="@style/QQ.Text.Body"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="General" />
-
-                            <TextView
-                                style="@style/QQ.Text"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="40%" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                style="@style/QQ.Text.Body"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Cardiology" />
-
-                            <TextView
-                                style="@style/QQ.Text"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="25%" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                style="@style/QQ.Text.Body"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Pharmacy" />
-
-                            <TextView
-                                style="@style/QQ.Text"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="35%" />
-                        </LinearLayout>
+                        <!-- Populated at runtime -->
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Generate Report -->
+                <!-- Report card -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
