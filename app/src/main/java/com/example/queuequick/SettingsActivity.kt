@@ -1,14 +1,21 @@
 package com.example.queuequick
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Bundle
+import android.util.Base64
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -17,12 +24,27 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import java.io.ByteArrayOutputStream
 
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
     private var loadingPrefs = false
+
+    private var selectedPhotoUri: Uri? = null
+    private var selectedPhotoBase64: String? = null
+
+    private val pickImageLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            selectedPhotoUri = uri
+            selectedPhotoBase64 = encodeUriToBase64(uri)
+            displayProfilePhoto(uri, selectedPhotoBase64)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,19 +88,31 @@ class SettingsActivity : AppCompatActivity() {
         wireToggles(uid)
         loadPreferences(uid)
 
-        // Save profile → placeholder
         findViewById<Button>(R.id.btnSaveProfile).setOnClickListener {
-            Toast.makeText(this, "Saving profile — coming soon", Toast.LENGTH_SHORT).show()
+            saveUserProfile(uid)
         }
 
-        // Update photo → placeholder
         findViewById<View?>(R.id.btnUpdatePhoto)?.setOnClickListener {
-            Toast.makeText(this, "Photo upload — coming soon", Toast.LENGTH_SHORT).show()
+            pickImageLauncher.launch("image/*")
         }
 
-        // Change password → placeholder
+        findViewById<ImageView?>(R.id.imgProfilePhoto)?.setOnClickListener {
+            pickImageLauncher.launch("image/*")
+        }
+
         findViewById<View?>(R.id.rowChangePassword)?.setOnClickListener {
-            Toast.makeText(this, "Change password — coming soon", Toast.LENGTH_SHORT).show()
+            val email = auth.currentUser?.email
+            if (!email.isNullOrEmpty()) {
+                auth.sendPasswordResetEmail(email)
+                    .addOnSuccessListener {
+                        Toast.makeText(this, "Password reset email sent to $email", Toast.LENGTH_LONG).show()
+                    }
+                    .addOnFailureListener { e ->
+                        Toast.makeText(this, "Failed to send reset email: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                    }
+            } else {
+                Toast.makeText(this, "No registered email address found", Toast.LENGTH_SHORT).show()
+            }
         }
 
         // Log out button
@@ -87,48 +121,158 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    //
-    // Profile
-    //
-
     private fun loadUserProfile(uid: String) {
         db.collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
-                if (isFinishing || isDestroyed) return@addOnSuccessListener
-                if (!doc.exists()) return@addOnSuccessListener
+                if (isFinishing || isDestroyed || !doc.exists()) return@addOnSuccessListener
 
                 val name = doc.getString("name").orEmpty()
                 val surname = doc.getString("surname").orEmpty()
                 val email = doc.getString("email").orEmpty()
+                val phone = doc.getString("phone").orEmpty()
+                val photoUrl = doc.getString("photoUrl").orEmpty()
+
                 val fullName = listOf(name, surname).filter { it.isNotEmpty() }
                     .joinToString(" ").ifEmpty { "Patient" }
 
                 findViewById<TextView>(R.id.txtProfileName).text = fullName
                 findViewById<EditText>(R.id.edtLegalName).setText(fullName)
-                findViewById<EditText>(R.id.edtProfileEmail).setText(email)
-
-                // SMS contact placeholder — uses email prefix or generic, until we
-                // add a `phone` field to the schema
-                val smsField = findViewById<EditText>(R.id.edtSmsContact)
-                if (smsField.text.isNullOrBlank()) {
-                    smsField.setText("+27")
+                val emailDisplay = email.ifEmpty { auth.currentUser?.email.orEmpty() }
+                findViewById<EditText>(R.id.edtProfileEmail).apply {
+                    setText(emailDisplay)
+                    isEnabled = false
+                    isFocusable = false
                 }
 
-                // Hospital file number — placeholder derived from uid
+                val smsField = findViewById<EditText>(R.id.edtSmsContact)
+                if (phone.isNotEmpty()) {
+                    smsField.setText(phone)
+                } else if (smsField.text.isNullOrBlank()) {
+                    smsField.setText("+27 82 459 8812")
+                }
+
                 val shortId = uid.takeLast(6).uppercase()
                 findViewById<TextView>(R.id.txtHospitalFile).text =
                     "Hospital File: #SJ-$shortId"
+
+                if (photoUrl.isNotEmpty()) {
+                    selectedPhotoBase64 = photoUrl
+                    displayProfilePhoto(null, photoUrl)
+                }
             }
             .addOnFailureListener {
                 // offline — leave defaults from XML
             }
     }
 
+    private fun saveUserProfile(uid: String) {
+        val legalName = findViewById<EditText>(R.id.edtLegalName).text.toString().trim()
+        val emailText = findViewById<EditText>(R.id.edtProfileEmail).text.toString().trim()
+        val smsText = findViewById<EditText>(R.id.edtSmsContact).text.toString().trim()
+
+        if (legalName.isEmpty()) {
+            Toast.makeText(this, "Please enter your full legal name", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val parts = legalName.split("\\s+".toRegex()).filter { it.isNotBlank() }
+        val firstName = parts.firstOrNull().orEmpty()
+        val lastName = if (parts.size > 1) parts.drop(1).joinToString(" ") else ""
+
+        val saveBtn = findViewById<Button>(R.id.btnSaveProfile)
+        saveBtn.isEnabled = false
+
+        val userMap = mutableMapOf<String, Any>(
+            "name" to firstName,
+            "surname" to lastName,
+            "phone" to smsText
+        )
+        if (emailText.isNotEmpty()) {
+            userMap["email"] = emailText
+        }
+
+        selectedPhotoBase64?.let {
+            userMap["photoUrl"] = it
+        }
+
+        db.collection("users").document(uid)
+            .set(userMap, SetOptions.merge())
+            .addOnSuccessListener {
+                if (!isFinishing && !isDestroyed) {
+                    saveBtn.isEnabled = true
+                    Toast.makeText(this, "Profile updated successfully", Toast.LENGTH_SHORT).show()
+                    findViewById<TextView>(R.id.txtProfileName).text = legalName
+                }
+            }
+            .addOnFailureListener { e ->
+                if (!isFinishing && !isDestroyed) {
+                    saveBtn.isEnabled = true
+                    Toast.makeText(this, "Failed to update profile: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                }
+            }
+    }
+
+    private fun displayProfilePhoto(uri: Uri?, base64Str: String?) {
+        val imgView = findViewById<ImageView>(R.id.imgProfilePhoto) ?: return
+        if (uri != null) {
+            imgView.setImageURI(uri)
+            imgView.clearColorFilter()
+            imgView.setPadding(0, 0, 0, 0)
+            imgView.scaleType = ImageView.ScaleType.CENTER_CROP
+            imgView.clipToOutline = true
+        } else if (!base64Str.isNullOrEmpty()) {
+            try {
+                val bytes = Base64.decode(base64Str, Base64.DEFAULT)
+                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (bitmap != null) {
+                    imgView.setImageBitmap(bitmap)
+                    imgView.clearColorFilter()
+                    imgView.setPadding(0, 0, 0, 0)
+                    imgView.scaleType = ImageView.ScaleType.CENTER_CROP
+                    imgView.clipToOutline = true
+                }
+            } catch (e: Exception) {
+                Log.e("SettingsActivity", "Error decoding photo base64", e)
+            }
+        }
+    }
+
+    private fun encodeUriToBase64(uri: Uri): String? {
+        return try {
+            val inputStream = contentResolver.openInputStream(uri) ?: return null
+            val originalBitmap = BitmapFactory.decodeStream(inputStream)
+            inputStream.close()
+            if (originalBitmap == null) return null
+
+            val maxDimension = 300
+            val width = originalBitmap.width
+            val height = originalBitmap.height
+            val scaledBitmap = if (width > maxDimension || height > maxDimension) {
+                val scale = maxDimension.toFloat() / Math.max(width, height)
+                Bitmap.createScaledBitmap(
+                    originalBitmap,
+                    (width * scale).toInt(),
+                    (height * scale).toInt(),
+                    true
+                )
+            } else {
+                originalBitmap
+            }
+
+            val outputStream = ByteArrayOutputStream()
+            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
+            val byteArray = outputStream.toByteArray()
+            Base64.encodeToString(byteArray, Base64.NO_WRAP)
+        } catch (e: Exception) {
+            Log.e("SettingsActivity", "Error encoding image", e)
+            null
+        }
+    }
+
     private fun loadFacilityInfo() {
         db.collection("queues").document(QueueRepository.DEMO_QUEUE_ID).get()
             .addOnSuccessListener { doc ->
-                if (isFinishing || isDestroyed) return@addOnSuccessListener
-                if (!doc.exists()) return@addOnSuccessListener
+                if (isFinishing || isDestroyed || !doc.exists()) return@addOnSuccessListener
 
                 val facility = doc.getString("facilityName").orEmpty()
                 val location = doc.getString("location").orEmpty()
@@ -148,10 +292,6 @@ class SettingsActivity : AppCompatActivity() {
                 // keep hardcoded defaults
             }
     }
-
-    //
-    // Preferences
-    //
 
     private fun wireToggles(uid: String) {
         bindSwitch(uid, R.id.switchBiometric, "biometric")

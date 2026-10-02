@@ -270,6 +270,10 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:autofillHints="emailAddress"
+                        android:clickable="false"
+                        android:cursorVisible="false"
+                        android:enabled="false"
+                        android:focusable="false"
                         android:gravity="center_vertical"
                         android:inputType="textEmailAddress"
                         android:text="sipho.ndlovu@gmail.com" />
