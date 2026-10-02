@@ -133,7 +133,12 @@ class StaffSettingsActivity : AppCompatActivity() {
 
                 findViewById<TextView>(R.id.txtProfileName).text = fullName
                 findViewById<EditText>(R.id.edtLegalName).setText(fullName)
-                findViewById<EditText>(R.id.edtProfileEmail).setText(email)
+                val emailDisplay = email.ifEmpty { auth.currentUser?.email.orEmpty() }
+                findViewById<EditText>(R.id.edtProfileEmail).apply {
+                    setText(emailDisplay)
+                    isEnabled = false
+                    isFocusable = false
+                }
 
                 val smsField = findViewById<EditText>(R.id.edtSmsContact)
                 if (phone.isNotEmpty()) {
@@ -163,10 +168,6 @@ class StaffSettingsActivity : AppCompatActivity() {
             Toast.makeText(this, "Please enter your full legal name", Toast.LENGTH_SHORT).show()
             return
         }
-        if (emailText.isEmpty()) {
-            Toast.makeText(this, "Please enter your email address", Toast.LENGTH_SHORT).show()
-            return
-        }
 
         val parts = legalName.split("\\s+".toRegex()).filter { it.isNotBlank() }
         val firstName = parts.firstOrNull().orEmpty()
@@ -178,21 +179,14 @@ class StaffSettingsActivity : AppCompatActivity() {
         val userMap = mutableMapOf<String, Any>(
             "name" to firstName,
             "surname" to lastName,
-            "email" to emailText,
             "phone" to smsText
         )
+        if (emailText.isNotEmpty()) {
+            userMap["email"] = emailText
+        }
 
         selectedPhotoBase64?.let {
             userMap["photoUrl"] = it
-        }
-
-        val user = auth.currentUser
-        if (user != null && user.email != emailText) {
-            user.updateEmail(emailText).addOnCompleteListener { task ->
-                if (!task.isSuccessful) {
-                    Log.w("StaffSettingsActivity", "Failed to update Auth email: ${task.exception?.message}")
-                }
-            }
         }
 
         db.collection("users").document(uid)
