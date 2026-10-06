@@ -104,7 +104,7 @@
                 <!-- ============ Personal details ============ -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="495dp"
                     android:background="@drawable/bg_card"
                     android:orientation="vertical"
                     android:padding="@dimen/card_padding">
@@ -860,7 +860,7 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <include
-        layout="@layout/nav_drawer_content"
+        layout="@layout/nav_drawer_content_staff"
         android:layout_width="308dp"
         android:layout_height="match_parent"
         android:layout_gravity="start" />

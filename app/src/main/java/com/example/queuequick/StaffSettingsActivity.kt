@@ -311,6 +311,7 @@ class StaffSettingsActivity : AppCompatActivity() {
         findViewById<RadioButton>(viewId)?.setOnClickListener {
             if (loadingPrefs) return@setOnClickListener
             PreferencesRepository.updateField(uid, "language", code)
+            LanguageHelper.setAppLanguage(code)
         }
     }
 
@@ -319,6 +320,11 @@ class StaffSettingsActivity : AppCompatActivity() {
         PreferencesRepository.load(uid) { prefs ->
             if (isFinishing || isDestroyed) return@load
 
+            val langCode = prefs.language.ifEmpty { "en" }
+            if (langCode != LanguageHelper.getAppLanguage()) {
+                LanguageHelper.setAppLanguage(langCode)
+            }
+
             findViewById<SwitchMaterial>(R.id.switchBiometric)?.isChecked = prefs.biometric
             findViewById<SwitchMaterial>(R.id.switchOtp)?.isChecked = prefs.otp
             findViewById<SwitchMaterial>(R.id.switchCallUpAlerts)?.isChecked = prefs.callUpAlerts
@@ -326,7 +332,7 @@ class StaffSettingsActivity : AppCompatActivity() {
             findViewById<SwitchMaterial>(R.id.switchSmsBackup)?.isChecked = prefs.smsBackup
             findViewById<SwitchMaterial>(R.id.switchHaptics)?.isChecked = prefs.haptics
 
-            val radioId = when (prefs.language) {
+            val radioId = when (langCode) {
                 "zu" -> R.id.radioZulu
                 "af" -> R.id.radioAfrikaans
                 "st" -> R.id.radioSesotho

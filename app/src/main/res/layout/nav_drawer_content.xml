@@ -282,6 +282,7 @@
                     android:background="@drawable/bg_dot_accent" />
             </LinearLayout>
 
+
             <!-- Notifications -->
             <LinearLayout
                 android:id="@+id/rowDrawerNotifications"
@@ -332,25 +333,12 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="18dp"
-                android:background="@color/qq_divider" />
-
-            <TextView
-                style="@style/QQ.Text.Label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="@string/drawer_prefs" />
-
             <!-- Settings -->
             <LinearLayout
                 android:id="@+id/rowDrawerSettings"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
@@ -384,6 +372,65 @@
                     android:src="@drawable/ic_chevron_right"
                     app:tint="@color/qq_text_tertiary" />
             </LinearLayout>
+
+            <!-- Triage Hotline Desk -->
+            <LinearLayout
+                android:id="@+id/rowTriageHotline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_pill_dark"
+                    android:contentDescription="@null"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_call"
+                    app:tint="@color/qq_text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/QQ.Text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Triage Hotline Desk"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        style="@style/QQ.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="ext. 109" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="18dp"
+                android:background="@color/qq_divider" />
+
+            <TextView
+                style="@style/QQ.Text.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="@string/drawer_prefs" />
 
             <!-- Queue alerts -->
             <LinearLayout
@@ -480,49 +527,8 @@
                     android:textSize="@dimen/text_caption" />
             </LinearLayout>
 
-            <!-- Biometrics -->
-            <LinearLayout
-                android:id="@+id/rowDrawerBiometrics"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp">
-
-                <ImageView
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_pill_dark"
-                    android:contentDescription="@null"
-                    android:padding="9dp"
-                    android:src="@drawable/ic_lock"
-                    app:tint="@color/qq_text_secondary" />
-
-                <TextView
-                    style="@style/QQ.Text"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:text="@string/drawer_biometrics"
-                    android:textSize="@dimen/text_body" />
-
-                <TextView
-                    android:id="@+id/txtDrawerBiometricState"
-                    style="@style/QQ.Text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/drawer_biometrics_state"
-                    android:textColor="@color/qq_accent"
-                    android:textSize="@dimen/text_caption" />
-            </LinearLayout>
-
         </LinearLayout>
+
     </ScrollView>
 
     <!-- Footer -->
@@ -530,6 +536,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/qq_divider" />
+
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -539,6 +546,7 @@
         android:paddingTop="16dp"
         android:paddingEnd="18dp"
         android:paddingBottom="18dp">
+
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -551,11 +559,11 @@
             <ImageView
                 android:layout_width="38dp"
                 android:layout_height="38dp"
-                android:background="@drawable/bg_circle_danger"
+                android:background="@drawable/bg_circle_white"
                 android:contentDescription="@null"
                 android:padding="9dp"
-                android:src="@drawable/ic_call"
-                app:tint="@color/qq_danger" />
+                android:src="@drawable/ic_settings"
+                app:tint="@color/qq_pill_grey" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -568,32 +576,12 @@
                     style="@style/QQ.Text.Section"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/drawer_hotline"
+                    android:text="Settings"
                     android:textSize="@dimen/text_body" />
 
-                <TextView
-                    style="@style/QQ.Text.Caption"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/drawer_hotline_sub" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/btnCallNurse"
-                style="@style/QQ.Text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_neutral"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingStart="12dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="8dp"
-                android:text="@string/action_call_nurse"
-                android:textSize="@dimen/text_caption" />
         </LinearLayout>
+
 
         <LinearLayout
             android:id="@+id/btnDrawerLogout"
