@@ -80,6 +80,11 @@ class StaffQueueActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        OfflineSyncManager.syncPendingActions(this)
+    }
+
     private fun onPrimaryAction(entry: QueueRepository.Entry) {
         when (entry.status) {
             "WAITING" -> callSpecific(entry)
@@ -94,6 +99,11 @@ class StaffQueueActivity : AppCompatActivity() {
             .setMessage("Skip Q-${entry.ticketNumber} — ${entry.patientName}?")
             .setNegativeButton("Keep", null)
             .setPositiveButton("Skip") { _, _ ->
+                if (!NetworkUtils.isNetworkAvailable(this)) {
+                    OfflineQueueDbHelper.getInstance(this).addPendingAction("SKIP_ENTRY", "${entry.id}|${QueueRepository.DEMO_QUEUE_ID}")
+                    Toast.makeText(this, "Offline: Skip queued for sync", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
                 QueueRepository.skipEntry(entry.id) { ok ->
                     Toast.makeText(
                         this,
@@ -107,6 +117,11 @@ class StaffQueueActivity : AppCompatActivity() {
 
     private fun callNext() {
         if (calling) return
+        if (!NetworkUtils.isNetworkAvailable(this)) {
+            OfflineQueueDbHelper.getInstance(this).addPendingAction("CALL_NEXT", QueueRepository.DEMO_QUEUE_ID)
+            Toast.makeText(this, "Offline: Call next queued for sync", Toast.LENGTH_SHORT).show()
+            return
+        }
         calling = true
         val btn = findViewById<Button>(R.id.btnCallNext)
         btn.isEnabled = false
@@ -123,6 +138,11 @@ class StaffQueueActivity : AppCompatActivity() {
     }
 
     private fun callSpecific(entry: QueueRepository.Entry) {
+        if (!NetworkUtils.isNetworkAvailable(this)) {
+            OfflineQueueDbHelper.getInstance(this).addPendingAction("MARK_DONE", "${entry.id}|${QueueRepository.DEMO_QUEUE_ID}")
+            Toast.makeText(this, "Offline: Call/Action queued for sync", Toast.LENGTH_SHORT).show()
+            return
+        }
         FirebaseFirestore.getInstance()
             .collection("queues").document(QueueRepository.DEMO_QUEUE_ID)
             .collection("entries").document(entry.id)
@@ -147,6 +167,11 @@ class StaffQueueActivity : AppCompatActivity() {
     }
 
     private fun markDone(entry: QueueRepository.Entry) {
+        if (!NetworkUtils.isNetworkAvailable(this)) {
+            OfflineQueueDbHelper.getInstance(this).addPendingAction("MARK_DONE", "${entry.id}|${QueueRepository.DEMO_QUEUE_ID}")
+            Toast.makeText(this, "Offline: Mark done queued for sync", Toast.LENGTH_SHORT).show()
+            return
+        }
         QueueRepository.markEntryDone(entry.id) { ok ->
             Toast.makeText(
                 this,

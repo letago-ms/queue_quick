@@ -137,7 +137,27 @@ class EnterQueueActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        OfflineSyncManager.syncPendingActions(this)
+    }
+
     private fun doJoin(patientUid: String, displayName: String) {
+        if (!NetworkUtils.isNetworkAvailable(this)) {
+            // Offline mode: save pending join action to SQLite
+            val payload = "$patientUid|$displayName|STANDARD|${QueueRepository.DEMO_QUEUE_ID}"
+            OfflineQueueDbHelper.getInstance(this).addPendingAction("JOIN_QUEUE", payload)
+            joining = false
+            Toast.makeText(
+                this,
+                "Offline: Join request saved. Will sync when reconnected.",
+                Toast.LENGTH_LONG
+            ).show()
+            startActivity(Intent(this, ViewQueueActivity::class.java))
+            finish()
+            return
+        }
+
         QueueRepository.joinQueue(
             patientUid = patientUid,
             patientName = displayName,
