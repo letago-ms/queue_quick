@@ -42,6 +42,9 @@
     <string name="lang_st_code">ST</string>
     <string name="lang_st_name">Sesotho / Setswana</string>
     <string name="lang_st_sub">Khetha ulimi lwe-Sesotho</string>
+    <string name="lang_nso_code">NSO</string>
+    <string name="lang_nso_name">Sepedi</string>
+    <string name="lang_nso_sub">Khetha isiSepedi</string>
     <string name="settings_facility">Isibhedlela Esixhunyiwe</string>
     <string name="facility_status_active">Isebenza Kakuhle</string>
     <string name="action_logout">Phuma Ku-App</string>

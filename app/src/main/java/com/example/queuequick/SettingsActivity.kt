@@ -303,7 +303,7 @@ class SettingsActivity : AppCompatActivity() {
         bindRadio(uid, R.id.radioEnglish, "en")
         bindRadio(uid, R.id.radioZulu, "zu")
         bindRadio(uid, R.id.radioAfrikaans, "af")
-        bindRadio(uid, R.id.radioSesotho, "st")
+        bindRadio(uid, R.id.radioSepedi, "nso")
     }
 
     private fun bindSwitch(uid: String, viewId: Int, key: String) {
@@ -316,6 +316,14 @@ class SettingsActivity : AppCompatActivity() {
     private fun bindRadio(uid: String, viewId: Int, code: String) {
         findViewById<RadioButton>(viewId)?.setOnClickListener {
             if (loadingPrefs) return@setOnClickListener
+            listOf(
+                R.id.radioEnglish,
+                R.id.radioZulu,
+                R.id.radioAfrikaans,
+                R.id.radioSepedi
+            ).forEach { radioId ->
+                findViewById<RadioButton>(radioId)?.isChecked = radioId == viewId
+            }
             PreferencesRepository.updateField(uid, "language", code)
             LanguageHelper.setAppLanguage(code)
         }
@@ -338,10 +346,17 @@ class SettingsActivity : AppCompatActivity() {
             findViewById<SwitchMaterial>(R.id.switchSmsBackup)?.isChecked = prefs.smsBackup
             findViewById<SwitchMaterial>(R.id.switchHaptics)?.isChecked = prefs.haptics
 
+            listOf(
+                R.id.radioEnglish,
+                R.id.radioZulu,
+                R.id.radioAfrikaans,
+                R.id.radioSepedi
+            ).forEach { findViewById<RadioButton>(it)?.isChecked = false }
+
             val radioId = when (langCode) {
                 "zu" -> R.id.radioZulu
                 "af" -> R.id.radioAfrikaans
-                "st" -> R.id.radioSesotho
+                "nso" -> R.id.radioSepedi
                 else -> R.id.radioEnglish
             }
             findViewById<RadioButton>(radioId)?.isChecked = true

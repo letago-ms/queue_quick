@@ -7,7 +7,7 @@
     <string name="splash_loading">LOADING QUEUE</string>
     <string name="cd_brand_logo">QueueQuick brand logo</string>
 
-    <!--  Sign in  -->
+    <!--  Sign in  -->z
     <string name="login_title">Welcome Back</string>
     <string name="login_subtitle">Sign in to manage your queues.</string>
     <string name="hint_email">Email Address</string>
@@ -131,6 +131,9 @@
     <string name="lang_st_code">ST</string>
     <string name="lang_st_name">Sesotho / Setswana</string>
     <string name="lang_st_sub">Kgetha puo ena</string>
+    <string name="lang_nso_code">NSO</string>
+    <string name="lang_nso_name">Sepedi</string>
+    <string name="lang_nso_sub">Choose Sepedi</string>
 
     <string name="settings_facility">Linked Medical Facility</string>
     <string name="facility_status_active">Network Active</string>
