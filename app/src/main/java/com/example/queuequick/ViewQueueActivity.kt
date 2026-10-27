@@ -75,9 +75,13 @@ class ViewQueueActivity : AppCompatActivity() {
             .addOnSuccessListener { doc ->
                 avgServiceMinutes = doc.getLong("avgServiceMinutes") ?: 10
                 findViewById<TextView>(R.id.txtDepartment).text =
-                    doc.getString("departmentName") ?: ""
+                    doc.getString("departmentName").orEmpty().ifBlank {
+                        getString(R.string.ticket_dept_title)
+                    }
                 findViewById<TextView>(R.id.txtDepartmentLocation).text =
-                    doc.getString("location") ?: ""
+                    doc.getString("location").orEmpty().ifBlank {
+                        getString(R.string.ticket_dept_body)
+                    }
                 bindPosition(lastAheadCount)
             }
 
@@ -86,7 +90,7 @@ class ViewQueueActivity : AppCompatActivity() {
             if (isFinishing || isDestroyed) return@observeMyEntry
             myEntry = entry
             if (entry == null) {
-                Toast.makeText(this, "You're not in the queue yet", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.queue_not_joined, Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this, EnterQueueActivity::class.java))
                 finish()
                 return@observeMyEntry
@@ -108,16 +112,16 @@ class ViewQueueActivity : AppCompatActivity() {
         val statusView = findViewById<TextView>(R.id.txtTicketStatus)
         when (entry.status) {
             "WAITING" -> {
-                statusView.text = "LIVE"
+                statusView.setText(R.string.ticket_status_live)
                 statusView.setTextColor(getColor(R.color.qq_accent))
             }
             "CALLED", "SERVING" -> {
-                statusView.text = "YOU'RE UP!"
+                statusView.setText(R.string.queue_status_youre_up)
                 statusView.setTextColor(getColor(R.color.qq_accent))
             }
-            "DONE" -> statusView.text = "COMPLETED"
+            "DONE" -> statusView.setText(R.string.queue_status_completed)
             "CANCELLED" -> {
-                Toast.makeText(this, "This ticket was cancelled", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.queue_ticket_cancelled, Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this, PatientHomeActivity::class.java))
                 finish()
             }
@@ -126,37 +130,52 @@ class ViewQueueActivity : AppCompatActivity() {
 
     private fun bindPosition(ahead: Int) {
         lastAheadCount = ahead
-        findViewById<TextView>(R.id.txtPosition).text = "Position ${ahead + 1}"
+        findViewById<TextView>(R.id.txtPosition).text =
+            getString(R.string.queue_position_format, ahead + 1)
 
         val waitMinutes = ahead * avgServiceMinutes
         findViewById<TextView>(R.id.txtEstimatedWait).text =
-            if (waitMinutes <= 0) "You're next!"
-            else "Est. wait: ${FormattingHelper.formatMinutes(waitMinutes)}"
+            if (waitMinutes <= 0) getString(R.string.queue_youre_next)
+            else getString(R.string.queue_estimated_wait, formatQueueWait(waitMinutes))
+    }
+
+    private fun formatQueueWait(minutes: Long): String {
+        val hours = minutes / 60
+        val remainingMinutes = minutes % 60
+        return when {
+            hours == 0L -> resources.getQuantityString(R.plurals.queue_minutes_short, minutes.toInt(), minutes)
+            remainingMinutes == 0L -> resources.getQuantityString(R.plurals.queue_hours_short, hours.toInt(), hours)
+            else -> getString(
+                R.string.queue_hours_minutes_short,
+                resources.getQuantityString(R.plurals.queue_hours_short, hours.toInt(), hours),
+                resources.getQuantityString(R.plurals.queue_minutes_short, remainingMinutes.toInt(), remainingMinutes)
+            )
+        }
     }
 
     private fun confirmCancel() {
         AlertDialog.Builder(this)
-            .setTitle("Cancel ticket?")
-            .setMessage("You'll lose your spot in the queue.")
-            .setNegativeButton("Keep waiting", null)
-            .setPositiveButton("Cancel ticket") { _, _ -> doCancel() }
+            .setTitle(R.string.queue_cancel_title)
+            .setMessage(R.string.queue_cancel_message)
+            .setNegativeButton(R.string.queue_keep_waiting, null)
+            .setPositiveButton(R.string.action_cancel_ticket) { _, _ -> doCancel() }
             .show()
     }
 
     private fun doCancel() {
         val entry = myEntry
         if (entry == null) {
-            Toast.makeText(this, "No ticket to cancel", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.queue_no_ticket_to_cancel, Toast.LENGTH_SHORT).show()
             return
         }
         QueueRepository.cancelMyEntry(entry.id) { ok ->
             if (isFinishing || isDestroyed) return@cancelMyEntry
             if (ok) {
-                Toast.makeText(this, "Ticket cancelled", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.queue_ticket_cancelled, Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this, PatientHomeActivity::class.java))
                 finish()
             } else {
-                Toast.makeText(this, "Couldn't cancel — try again", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, R.string.queue_cancel_failed, Toast.LENGTH_LONG).show()
             }
         }
     }

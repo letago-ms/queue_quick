@@ -93,7 +93,7 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:gravity="center"
-            android:text="You have no notifications"
+            android:text="@string/notifications_empty"
             android:textColor="@color/qq_text_secondary"
             android:visibility="gone"
             app:layout_constraintBottom_toTopOf="@id/bottomNav"

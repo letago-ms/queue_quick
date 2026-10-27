@@ -245,8 +245,6 @@
                 android:layout_marginTop="18dp"
                 android:text="PREFERENCES" />
 
-
-
             <!-- Settings -->
             <LinearLayout
                 android:id="@+id/rowStaffDrawerSettings"
@@ -279,6 +277,8 @@
                     android:text="Settings"
                     android:textSize="@dimen/text_body" />
             </LinearLayout>
+
+            <!-- Triage Hotline Desk -->
 
         </LinearLayout>
     </ScrollView>

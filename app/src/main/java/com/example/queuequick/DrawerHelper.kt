@@ -38,6 +38,9 @@ object DrawerHelper {
         activity.findViewById<View?>(R.id.btnCallNurse)?.setOnClickListener {
             Toast.makeText(activity, "Calling nurse…", Toast.LENGTH_SHORT).show()
         }
+        activity.findViewById<View?>(R.id.rowTriageHotline)?.setOnClickListener {
+            Toast.makeText(activity, "Calling Triage Hotline (ext. 109)…", Toast.LENGTH_SHORT).show()
+        }
 
         activity.findViewById<SwitchMaterial?>(R.id.switchDrawerAlerts)?.setOnCheckedChangeListener { _, _ -> }
 
