@@ -64,7 +64,7 @@ class PatientHomeActivity : AppCompatActivity() {
             .addOnSuccessListener { doc ->
                 val name = doc.getString("name").orEmpty()
                 if (name.isNotEmpty()) {
-                    welcome.text = "Welcome back, $name"
+                    welcome.text = getString(R.string.home_welcome_back, name)
                 }
             }
             .addOnFailureListener { /* offline, keep default */ }
