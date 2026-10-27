@@ -140,6 +140,16 @@
     <string name="action_logout">Log Out of Portal</string>
     <string name="settings_build_info">QueueQuick Hospital System • v2.4.1</string>
     <string name="settings_build_region">ZA Regional Build • POPIA Compliant Encrypted Storage</string>
+    <string name="settings_email_missing">No registered email address found</string>
+    <string name="settings_password_reset_sent">Password reset email sent to %1$s</string>
+    <string name="settings_password_reset_failed">Failed to send reset email: %1$s</string>
+    <string name="settings_name_required">Please enter your full legal name</string>
+    <string name="settings_profile_updated">Profile updated successfully</string>
+    <string name="settings_profile_update_failed">Failed to update profile: %1$s</string>
+    <string name="settings_default_patient_name">Patient</string>
+    <string name="settings_hospital_file_format">Hospital File: #SJ-%1$s</string>
+    <string name="settings_hospital_file_placeholder">Hospital File: #SJ-8842-SA</string>
+    <string name="settings_default_facility_details">Main Outpatient Wing • Desk 4B\nJohannesburg, Gauteng • Emergency OPD Unit</string>
 
     <!--  Navigation drawer  -->
     <string name="drawer_checkin_eyebrow">INSTANT TICKET CHECK-IN</string>

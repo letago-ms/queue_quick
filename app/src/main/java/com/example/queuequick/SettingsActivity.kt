@@ -104,13 +104,21 @@ class SettingsActivity : AppCompatActivity() {
             if (!email.isNullOrEmpty()) {
                 auth.sendPasswordResetEmail(email)
                     .addOnSuccessListener {
-                        Toast.makeText(this, "Password reset email sent to $email", Toast.LENGTH_LONG).show()
+                        Toast.makeText(
+                            this,
+                            getString(R.string.settings_password_reset_sent, email),
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
                     .addOnFailureListener { e ->
-                        Toast.makeText(this, "Failed to send reset email: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(
+                            this,
+                            getString(R.string.settings_password_reset_failed, e.localizedMessage.orEmpty()),
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
             } else {
-                Toast.makeText(this, "No registered email address found", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.settings_email_missing, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -132,7 +140,7 @@ class SettingsActivity : AppCompatActivity() {
                 val photoUrl = doc.getString("photoUrl").orEmpty()
 
                 val fullName = listOf(name, surname).filter { it.isNotEmpty() }
-                    .joinToString(" ").ifEmpty { "Patient" }
+                    .joinToString(" ").ifEmpty { getString(R.string.settings_default_patient_name) }
 
                 findViewById<TextView>(R.id.txtProfileName).text = fullName
                 findViewById<EditText>(R.id.edtLegalName).setText(fullName)
@@ -152,7 +160,7 @@ class SettingsActivity : AppCompatActivity() {
 
                 val shortId = uid.takeLast(6).uppercase()
                 findViewById<TextView>(R.id.txtHospitalFile).text =
-                    "Hospital File: #SJ-$shortId"
+                    getString(R.string.settings_hospital_file_format, shortId)
 
                 if (photoUrl.isNotEmpty()) {
                     selectedPhotoBase64 = photoUrl
@@ -170,7 +178,7 @@ class SettingsActivity : AppCompatActivity() {
         val smsText = findViewById<EditText>(R.id.edtSmsContact).text.toString().trim()
 
         if (legalName.isEmpty()) {
-            Toast.makeText(this, "Please enter your full legal name", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.settings_name_required, Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -199,14 +207,18 @@ class SettingsActivity : AppCompatActivity() {
             .addOnSuccessListener {
                 if (!isFinishing && !isDestroyed) {
                     saveBtn.isEnabled = true
-                    Toast.makeText(this, "Profile updated successfully", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, R.string.settings_profile_updated, Toast.LENGTH_SHORT).show()
                     findViewById<TextView>(R.id.txtProfileName).text = legalName
                 }
             }
             .addOnFailureListener { e ->
                 if (!isFinishing && !isDestroyed) {
                     saveBtn.isEnabled = true
-                    Toast.makeText(this, "Failed to update profile: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.settings_profile_update_failed, e.localizedMessage.orEmpty()),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
     }
