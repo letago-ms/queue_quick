@@ -13,6 +13,7 @@ object OfflineSyncManager {
             return
         }
 
+        syncOfflineActions(context)
         val dbHelper = OfflineQueueDbHelper.getInstance(context)
         val pending = dbHelper.getAllPendingActions()
         if (pending.isEmpty()) {
@@ -110,6 +111,50 @@ object OfflineSyncManager {
                 }
             }
         }
+    }
+
+    fun syncOfflineActions(
+        context: Context,
+        onActionSynced: ((OfflineQueueDbHelper.LocalTicket) -> Unit)? = null
+    ) {
+        if (!NetworkUtils.isNetworkAvailable(context)) return
+
+        val dbHelper = OfflineQueueDbHelper.getInstance(context)
+        val pending = dbHelper.getPendingSyncActions()
+        fun processNext(index: Int) {
+            if (index >= pending.size || !NetworkUtils.isNetworkAvailable(context)) return
+            val action = pending[index]
+            val ticket = dbHelper.getLocalTicket(action.ticketId)
+            if (ticket == null) {
+                Log.e(TAG, "Cannot sync ${action.actionType}: local ticket ${action.ticketId} is missing")
+                return
+            }
+
+            when (action.actionType) {
+                "JOIN" -> QueueRepository.syncPendingJoin(
+                    context = context,
+                    ticket = ticket,
+                    onSuccess = {
+                        dbHelper.deleteSyncAction(action.syncId)
+                        dbHelper.getLocalTicket(ticket.ticketId)?.let { onActionSynced?.invoke(it) }
+                        processNext(index + 1)
+                    },
+                    onError = { Log.e(TAG, "Failed to sync join ${ticket.ticketId}: ${it.message}") }
+                )
+                "CANCEL" -> QueueRepository.syncPendingCancel(
+                    context = context,
+                    ticket = ticket,
+                    onHandled = {
+                        dbHelper.deleteSyncAction(action.syncId)
+                        dbHelper.getLocalTicket(ticket.ticketId)?.let { onActionSynced?.invoke(it) }
+                        processNext(index + 1)
+                    },
+                    onError = { Log.e(TAG, "Failed to sync cancel ${ticket.ticketId}: ${it.message}") }
+                )
+                else -> Log.e(TAG, "Unsupported offline action type: ${action.actionType}")
+            }
+        }
+        processNext(0)
     }
 
     private fun checkDone(synced: Int, total: Int, onComplete: ((Int) -> Unit)?) {

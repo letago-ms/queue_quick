@@ -1,8 +1,11 @@
 package com.example.queuequick
 
+import android.content.Context
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
+import java.util.UUID
 
 /**
  * All queue-related Firestore operations in one place.
@@ -40,9 +43,83 @@ object QueueRepository {
         val priority: String = "STANDARD"
     )
 
+    enum class JoinOutcome { SYNCED, PENDING_OFFLINE }
+    enum class CancelOutcome { CANCELLED, PENDING_OFFLINE, EXPIRED }
+
     private fun fs() = FirebaseFirestore.getInstance()
     private fun queueDoc(id: String = DEMO_QUEUE_ID) = fs().collection(QUEUES).document(id)
     private fun entriesCol(id: String = DEMO_QUEUE_ID) = queueDoc(id).collection(ENTRIES)
+
+    fun joinQueueWithOfflineSupport(
+        context: Context,
+        patientUid: String,
+        patientName: String,
+        priority: String = "STANDARD",
+        queueId: String = DEMO_QUEUE_ID,
+        onComplete: (JoinOutcome, Entry?) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val ticketId = UUID.randomUUID().toString()
+        val localDb = OfflineQueueDbHelper.getInstance(context)
+        if (!NetworkUtils.isNetworkAvailable(context)) {
+            localDb.insertTicketAndSyncAction(
+                OfflineQueueDbHelper.LocalTicket(
+                    ticketId = ticketId,
+                    queueId = queueId,
+                    status = "PENDING_SYNC",
+                    timestamp = System.currentTimeMillis(),
+                    patientUid = patientUid,
+                    patientName = patientName,
+                    priority = priority
+                ),
+                "JOIN"
+            )
+            onComplete(JoinOutcome.PENDING_OFFLINE, null)
+            return
+        }
+
+        joinQueue(
+            patientUid = patientUid,
+            patientName = patientName,
+            priority = priority,
+            queueId = queueId,
+            ticketId = ticketId,
+            onSuccess = { entry ->
+                localDb.updateLocalTicket(
+                    OfflineQueueDbHelper.LocalTicket(
+                        ticketId = entry.id,
+                        queueId = queueId,
+                        status = "ACTIVE",
+                        timestamp = entry.joinedAt,
+                        patientUid = patientUid,
+                        patientName = patientName,
+                        priority = priority,
+                        ticketNumber = entry.ticketNumber
+                    )
+                )
+                onComplete(JoinOutcome.SYNCED, entry)
+            },
+            onError = { error ->
+                if (!isOfflineFailure(context, error)) {
+                    onError(error)
+                    return@joinQueue
+                }
+                localDb.insertTicketAndSyncAction(
+                    OfflineQueueDbHelper.LocalTicket(
+                        ticketId = ticketId,
+                        queueId = queueId,
+                        status = "PENDING_SYNC",
+                        timestamp = System.currentTimeMillis(),
+                        patientUid = patientUid,
+                        patientName = patientName,
+                        priority = priority
+                    ),
+                    "JOIN"
+                )
+                onComplete(JoinOutcome.PENDING_OFFLINE, null)
+            }
+        )
+    }
 
     /** Subscribe to a queue's live info. Returns a listener you can remove in onStop. */
     fun observeQueue(
@@ -87,10 +164,12 @@ object QueueRepository {
         patientName: String,
         priority: String = "STANDARD",
         queueId: String = DEMO_QUEUE_ID,
+        ticketId: String = UUID.randomUUID().toString(),
         onSuccess: (Entry) -> Unit,
         onError: (Exception) -> Unit
     ) {
         val queueRef = queueDoc(queueId)
+        val entryRef = entriesCol(queueId).document(ticketId)
 
         fs().runTransaction { txn ->
             val snapshot = txn.get(queueRef)
@@ -117,11 +196,11 @@ object QueueRepository {
                 "calledAt" to null,
                 "doneAt" to null
             )
-            entriesCol(queueId).add(entry)
+            entryRef.set(entry)
                 .addOnSuccessListener { doc ->
                     onSuccess(
                         Entry(
-                            id = doc.id,
+                            id = ticketId,
                             patientUid = patientUid,
                             patientName = patientName,
                             ticketNumber = ticket,
@@ -132,9 +211,148 @@ object QueueRepository {
                     )
                 }
                 .addOnFailureListener { onError(it) }
-        }
-            .addOnFailureListener { onError(it) }
+        }.addOnFailureListener { onError(it) }
     }
+
+    fun syncPendingJoin(
+        context: Context,
+        ticket: OfflineQueueDbHelper.LocalTicket,
+        onSuccess: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val entryRef = entriesCol(ticket.queueId).document(ticket.ticketId)
+        val queueRef = queueDoc(ticket.queueId)
+        fs().runTransaction { txn ->
+            val existing = txn.get(entryRef)
+            if (existing.exists()) {
+                existing.getLong("ticketNumber") ?: 0L
+            } else {
+                val queue = txn.get(queueRef)
+                if (!queue.exists()) throw IllegalStateException("Queue does not exist")
+                val nextTicket = queue.getLong("nextTicketNumber") ?: 1L
+                val positionCount = queue.getLong("currentPositionCount") ?: 0L
+                txn.update(queueRef, "nextTicketNumber", nextTicket + 1)
+                txn.update(queueRef, "currentPositionCount", positionCount + 1)
+                txn.update(queueRef, "updatedAt", FieldValue.serverTimestamp())
+                txn.set(
+                    entryRef,
+                    hashMapOf(
+                        "patientUid" to ticket.patientUid,
+                        "patientName" to ticket.patientName,
+                        "ticketNumber" to nextTicket,
+                        "status" to "WAITING",
+                        "priority" to ticket.priority,
+                        "joinedAt" to ticket.timestamp,
+                        "calledAt" to null,
+                        "doneAt" to null
+                    )
+                )
+                nextTicket
+            }
+        }.addOnSuccessListener { ticketNumber ->
+            OfflineQueueDbHelper.getInstance(context).updateLocalTicket(
+                ticket.copy(status = "JOIN_SYNCED", ticketNumber = ticketNumber)
+            )
+            onSuccess()
+        }.addOnFailureListener(onError)
+    }
+
+    fun cancelQueue(
+        context: Context,
+        ticketId: String,
+        queueId: String = DEMO_QUEUE_ID,
+        onComplete: (CancelOutcome) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val localDb = OfflineQueueDbHelper.getInstance(context)
+        val ticket = localDb.getLocalTicket(ticketId)
+        if (!NetworkUtils.isNetworkAvailable(context) ||
+            ticket?.status == "PENDING_SYNC" ||
+            ticket?.status == "PENDING_CANCEL"
+        ) {
+            localDb.updateLocalTicketStatusAndQueueAction(
+                ticketId = ticketId,
+                queueId = queueId,
+                status = "PENDING_CANCEL",
+                actionType = "CANCEL"
+            )
+            onComplete(CancelOutcome.PENDING_OFFLINE)
+            return
+        }
+
+        cancelRemote(ticketId, queueId) { result, error ->
+            if (error != null) {
+                if (isOfflineFailure(context, error)) {
+                    localDb.updateLocalTicketStatusAndQueueAction(
+                        ticketId = ticketId,
+                        queueId = queueId,
+                        status = "PENDING_CANCEL",
+                        actionType = "CANCEL"
+                    )
+                    onComplete(CancelOutcome.PENDING_OFFLINE)
+                    return@cancelRemote
+                }
+                onError(error)
+                return@cancelRemote
+            }
+            val status = if (result == CancelOutcome.EXPIRED) "EXPIRED" else "CANCELLED"
+            val updatedTicket = ticket?.copy(status = status)
+            if (updatedTicket != null) {
+                localDb.updateLocalTicket(updatedTicket)
+            } else {
+                localDb.updateLocalTicketStatus(ticketId, queueId, status)
+            }
+            onComplete(result ?: CancelOutcome.CANCELLED)
+        }
+    }
+
+    private fun isOfflineFailure(context: Context, error: Exception): Boolean {
+        if (!NetworkUtils.isNetworkAvailable(context)) return true
+        val firestoreError = error as? FirebaseFirestoreException ?: return false
+        return firestoreError.code == FirebaseFirestoreException.Code.UNAVAILABLE ||
+            firestoreError.code == FirebaseFirestoreException.Code.DEADLINE_EXCEEDED
+    }
+
+    fun syncPendingCancel(
+        context: Context,
+        ticket: OfflineQueueDbHelper.LocalTicket,
+        onHandled: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        cancelRemote(ticket.ticketId, ticket.queueId) { result, error ->
+            if (error != null) {
+                onError(error)
+                return@cancelRemote
+            }
+            OfflineQueueDbHelper.getInstance(context).updateLocalTicket(
+                ticket.copy(status = if (result == CancelOutcome.EXPIRED) "EXPIRED" else "CANCEL_SYNCED")
+            )
+            onHandled()
+        }
+    }
+
+    private fun cancelRemote(
+        ticketId: String,
+        queueId: String,
+        onComplete: (CancelOutcome?, Exception?) -> Unit
+    ) {
+        val doc = entriesCol(queueId).document(ticketId)
+        fs().runTransaction { txn ->
+            val snap = txn.get(doc)
+            if (!snap.exists()) throw IllegalStateException("Entry not found: $ticketId")
+            when (snap.getString("status")) {
+                "SERVED", "DONE" -> CancelOutcome.EXPIRED
+                "CANCELLED" -> CancelOutcome.CANCELLED
+                else -> {
+                    txn.update(doc, "status", "CANCELLED")
+                    txn.update(doc, "doneAt", System.currentTimeMillis())
+                    CancelOutcome.CANCELLED
+                }
+            }
+        }.addOnSuccessListener { onComplete(it, null) }
+            .addOnFailureListener { onComplete(null, it) }
+    }
+
     /**
      * Observe the number of WAITING entries with a lower ticket number than [myTicketNumber].
      * Fires whenever the waiting list changes. Passes the count, or null on error.

@@ -107,6 +107,25 @@ class EnterQueueActivity : AppCompatActivity() {
         btn.isEnabled = false
         btn.text = "Checking…"
 
+        val localTicket = OfflineQueueDbHelper.getInstance(this)
+            .getLatestLocalTicket(patientUid, QueueRepository.DEMO_QUEUE_ID)
+        if (localTicket != null &&
+            (localTicket.status == "PENDING_SYNC" ||
+                localTicket.status == "PENDING_CANCEL" ||
+                !NetworkUtils.isNetworkAvailable(this))
+        ) {
+            joining = false
+            val message = if (localTicket.status == "ACTIVE") {
+                "You're already in the queue (Q-${localTicket.ticketNumber})."
+            } else {
+                "Your join request is waiting to sync."
+            }
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            startActivity(Intent(this, ViewQueueActivity::class.java))
+            finish()
+            return
+        }
+
         QueueRepository.findActiveEntry(patientUid) { existing ->
             if (existing != null) {
                 joining = false
@@ -143,30 +162,18 @@ class EnterQueueActivity : AppCompatActivity() {
     }
 
     private fun doJoin(patientUid: String, displayName: String) {
-        if (!NetworkUtils.isNetworkAvailable(this)) {
-            // Offline mode: save pending join action to SQLite
-            val payload = "$patientUid|$displayName|STANDARD|${QueueRepository.DEMO_QUEUE_ID}"
-            OfflineQueueDbHelper.getInstance(this).addPendingAction("JOIN_QUEUE", payload)
-            joining = false
-            Toast.makeText(
-                this,
-                "Offline: Join request saved. Will sync when reconnected.",
-                Toast.LENGTH_LONG
-            ).show()
-            startActivity(Intent(this, ViewQueueActivity::class.java))
-            finish()
-            return
-        }
-
-        QueueRepository.joinQueue(
+        QueueRepository.joinQueueWithOfflineSupport(
+            context = this,
             patientUid = patientUid,
             patientName = displayName,
-            onSuccess = { entry ->
-                Toast.makeText(
-                    this,
-                    "You're in! Ticket Q-${entry.ticketNumber}",
-                    Toast.LENGTH_LONG
-                ).show()
+            onComplete = { outcome, entry ->
+                joining = false
+                val message = if (outcome == QueueRepository.JoinOutcome.SYNCED) {
+                    "You're in! Ticket Q-${entry?.ticketNumber}"
+                } else {
+                    "Join request saved offline. It will sync when you're reconnected."
+                }
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 startActivity(Intent(this, ViewQueueActivity::class.java))
                 finish()
             },

@@ -123,6 +123,15 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/txtOfflineSyncMessage"
+                        style="@style/QQ.Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textColor="@color/qq_accent"
+                        android:visibility="gone" />
+
+                    <TextView
                         style="@style/QQ.Text.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

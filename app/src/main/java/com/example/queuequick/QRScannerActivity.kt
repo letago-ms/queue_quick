@@ -185,51 +185,41 @@ class QRScannerActivity : AppCompatActivity() {
                 val display = listOf(name, surname).filter { it.isNotEmpty() }
                     .joinToString(" ").ifEmpty { "Patient" }
 
-                QueueRepository.joinQueue(
-                    patientUid = uid,
-                    patientName = display,
-                    queueId = queueId,
-                    onSuccess = { entry ->
-                        Toast.makeText(
-                            this,
-                            "You're in! Ticket Q-${entry.ticketNumber}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        startActivity(Intent(this, ViewQueueActivity::class.java))
-                        finish()
-                    },
-                    onError = { e ->
-                        Toast.makeText(
-                            this,
-                            "Couldn't join: ${e.localizedMessage}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        handlingResult = false
-                        barcodeView.resume()
-                    }
-                )
+                submitJoin(queueId, uid, display)
             }
             .addOnFailureListener {
                 // Fall back to generic name
-                QueueRepository.joinQueue(
-                    patientUid = uid,
-                    patientName = "Patient",
-                    queueId = queueId,
-                    onSuccess = { entry ->
-                        startActivity(Intent(this, ViewQueueActivity::class.java))
-                        finish()
-                    },
-                    onError = { e ->
-                        Toast.makeText(this, "Couldn't join: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
-                        handlingResult = false
-                        barcodeView.resume()
-                    }
-                )
+                submitJoin(queueId, uid, "Patient")
             }
+    }
+
+    private fun submitJoin(queueId: String, uid: String, displayName: String) {
+        QueueRepository.joinQueueWithOfflineSupport(
+            context = this,
+            patientUid = uid,
+            patientName = displayName,
+            queueId = queueId,
+            onComplete = { outcome, entry ->
+                val message = if (outcome == QueueRepository.JoinOutcome.SYNCED) {
+                    "You're in! Ticket Q-${entry?.ticketNumber}"
+                } else {
+                    "Join request saved offline. It will sync when you're reconnected."
+                }
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                startActivity(Intent(this, ViewQueueActivity::class.java))
+                finish()
+            },
+            onError = { e ->
+                Toast.makeText(this, "Couldn't join: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                handlingResult = false
+                barcodeView.resume()
+            }
+        )
     }
 
     override fun onResume() {
         super.onResume()
+        OfflineSyncManager.syncOfflineActions(this)
         if (::barcodeView.isInitialized) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
                 == PackageManager.PERMISSION_GRANTED
