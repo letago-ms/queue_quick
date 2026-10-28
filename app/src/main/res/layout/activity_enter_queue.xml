@@ -79,7 +79,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="City General Hospital"
+                    android:text="@string/queue_default_facility"
                     android:textSize="22sp" />
 
                 <TextView
@@ -89,7 +89,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:text="123 Medical Center Dr, Downtown"
+                    android:text="@string/queue_default_address"
                     android:textColor="@color/qq_text_secondary" />
 
                 <TextView
@@ -99,7 +99,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:text="Open 24 hours"
+                    android:text="@string/queue_open_hours"
                     android:textColor="@color/qq_accent"
                     android:textSize="@dimen/text_caption" />
 
@@ -135,7 +135,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="ACCEPTING ENTRIES"
+                            android:text="@string/queue_accepting_entries"
                             android:textColor="@color/qq_accent"
                             android:textSize="@dimen/text_caption"
                             android:textStyle="bold" />
@@ -146,7 +146,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="20dp"
-                        android:text="EST. WAIT"
+                        android:text="@string/queue_estimated_wait_label"
                         android:textColor="@color/qq_text_secondary" />
 
                     <LinearLayout
@@ -170,7 +170,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="2dp"
                             android:layout_marginBottom="6dp"
-                            android:text="m"
+                            android:text="@string/queue_minutes_short_label"
                             android:textColor="@color/qq_text_secondary"
                             android:textSize="20sp" />
                     </LinearLayout>
@@ -197,7 +197,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="8 people ahead"
+                            android:text="@string/queue_people_ahead_placeholder"
                             android:textSize="@dimen/text_body" />
                     </LinearLayout>
                 </LinearLayout>
@@ -227,7 +227,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="AVG SERVICE"
+                        android:text="@string/queue_average_service_label"
                         android:textColor="@color/qq_text_secondary" />
 
                     <TextView
@@ -236,7 +236,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="10 min"
+                        android:text="@string/queue_average_service_placeholder"
                         android:textSize="18sp" />
                 </LinearLayout>
 
@@ -249,7 +249,7 @@
                     android:layout_marginTop="28dp"
                     android:drawableEnd="@drawable/ic_arrow_forward"
                     android:drawablePadding="10dp"
-                    android:text="Join Queue" />
+                    android:text="@string/action_join_queue" />
 
             </LinearLayout>
         </ScrollView>

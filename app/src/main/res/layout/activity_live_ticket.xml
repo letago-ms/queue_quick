@@ -145,7 +145,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:gravity="center"
-                        android:text="Q-142"
+                        android:text="@string/queue_ticket_number_placeholder"
                         android:textSize="20sp" />
 
                     <LinearLayout
@@ -162,7 +162,7 @@
                             style="@style/QQ.Text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Alex Mercer"
+                            android:text="@string/queue_patient_name_placeholder"
                             android:textSize="17sp" />
 
                         <LinearLayout
@@ -185,7 +185,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
-                                android:text="@string/ticket_label_position"
+                                android:text="@string/queue_position_placeholder"
                                 android:textSize="@dimen/text_body" />
                         </LinearLayout>
 
@@ -195,7 +195,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="@string/ticket_label_wait" />
+                            android:text="@string/queue_wait_placeholder" />
                     </LinearLayout>
                 </LinearLayout>
 

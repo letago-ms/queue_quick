@@ -184,7 +184,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
-                            android:text="Hospital File: #SJ-8842-SA" />
+                            android:text="@string/settings_hospital_file_placeholder" />
 
                         <TextView
                             android:id="@+id/btnUpdatePhoto"
@@ -916,7 +916,7 @@
                             android:buttonTint="@color/qq_on_background" />
                     </LinearLayout>
 
-                    <!-- Sesotho / Setswana -->
+                    <!-- Sepedi -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -930,7 +930,7 @@
                             style="@style/QQ.Text"
                             android:layout_width="34dp"
                             android:layout_height="wrap_content"
-                            android:text="@string/lang_st_code"
+                            android:text="@string/lang_nso_code"
                             android:textSize="@dimen/text_caption"
                             android:textStyle="bold" />
 
@@ -944,7 +944,7 @@
                                 style="@style/QQ.Text"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/lang_st_name"
+                                android:text="@string/lang_nso_name"
                                 android:textSize="@dimen/text_body" />
 
                             <TextView
@@ -952,11 +952,11 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="@string/lang_st_sub" />
+                                android:text="@string/lang_nso_sub" />
                         </LinearLayout>
 
                         <RadioButton
-                            android:id="@+id/radioSesotho"
+                            android:id="@+id/radioSepedi"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:buttonTint="@color/qq_on_background" />
@@ -1033,7 +1033,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:lineSpacingExtra="3dp"
-                    android:text="Main Outpatient Wing • Desk 4B\nJohannesburg, Gauteng • Emergency OPD Unit" />
+                    android:text="@string/settings_default_facility_details" />
             </LinearLayout>
 
             <!-- Logout -->

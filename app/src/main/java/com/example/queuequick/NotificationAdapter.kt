@@ -38,15 +38,34 @@ class NotificationAdapter(
         val receipt: TextView = itemView.findViewById(R.id.txtViewReceipt)
 
         fun bind(n: NotificationRepository.Notification) {
-            title.text = n.title
-            body.text = n.body
+            val localizedNotification = when (n.type) {
+                "CALLED" -> itemView.context.getString(
+                    R.string.notification_called_title
+                ) to itemView.context.getString(R.string.notification_called_body, n.ticketNumber)
+                "DONE" -> itemView.context.getString(
+                    R.string.notification_done_title
+                ) to itemView.context.getString(R.string.notification_done_body, n.ticketNumber)
+                "SKIPPED" -> itemView.context.getString(
+                    R.string.notification_skipped_title
+                ) to itemView.context.getString(R.string.notification_skipped_body, n.ticketNumber)
+                else -> n.title to n.body
+            }
+            title.text = localizedNotification.first
+            body.text = localizedNotification.second
 
-            // "3 min ago" / "Just now"
             val mins = ((System.currentTimeMillis() - n.createdAt) / 60000L).coerceAtLeast(0)
             time.text = when {
-                mins < 1 -> "Just now"
-                mins < 60 -> "$mins min ago"
-                else -> "${mins / 60} hr ago"
+                mins < 1 -> itemView.context.getString(R.string.notification_just_now)
+                mins < 60 -> itemView.resources.getQuantityString(
+                    R.plurals.notification_minutes_ago,
+                    mins.toInt(),
+                    mins
+                )
+                else -> itemView.resources.getQuantityString(
+                    R.plurals.notification_hours_ago,
+                    (mins / 60).toInt(),
+                    mins / 60
+                )
             }
 
             // Read/unread state

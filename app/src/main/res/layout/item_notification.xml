@@ -67,7 +67,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Please proceed to Counter 4"
+                android:text="@string/notification_title_placeholder"
                 android:textSize="@dimen/text_body" />
 
             <TextView
@@ -76,7 +76,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
-                android:text="Just now"
+                android:text="@string/notification_just_now"
                 android:textColor="@color/qq_danger" />
         </LinearLayout>
 
@@ -88,7 +88,7 @@
             android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="2"
-            android:text="Your turn has arrived. A representative is waiting for you at the counter." />
+            android:text="@string/notification_body_placeholder" />
 
         <TextView
             android:id="@+id/txtViewReceipt"

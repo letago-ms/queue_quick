@@ -52,7 +52,7 @@ class NotificationsActivity : AppCompatActivity() {
             onReceiptClick = { notif ->
                 Toast.makeText(
                     this,
-                    "Receipt for Q-${notif.ticketNumber} (not built yet)",
+                    getString(R.string.notification_receipt_unavailable, notif.ticketNumber),
                     Toast.LENGTH_SHORT
                 ).show()
             }
