@@ -150,9 +150,21 @@ class EnterQueueActivity : AppCompatActivity() {
             onSuccess = { entry ->
                 Toast.makeText(
                     this,
-                    getString(R.string.queue_join_success, entry.ticketNumber),
+                    "You're in! Ticket Q-${entry.ticketNumber}",
                     Toast.LENGTH_LONG
                 ).show()
+
+                // Start foreground service (required for Android 8+)
+                val serviceIntent = Intent(this, QueueTrackerService::class.java)
+                android.util.Log.d("QueueQuick", "Attempting to start QueueTrackerService")
+                try {
+                    startService(serviceIntent)
+                    android.util.Log.d("QueueQuick", "startService called successfully")
+                } catch (e: Exception) {
+                    android.util.Log.e("QueueQuick", "startService FAILED", e)
+                    Toast.makeText(this, "Background tracking failed to start", Toast.LENGTH_LONG).show()
+                }
+
                 startActivity(Intent(this, ViewQueueActivity::class.java))
                 finish()
             },
