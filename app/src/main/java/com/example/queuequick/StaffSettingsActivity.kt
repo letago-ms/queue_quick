@@ -49,7 +49,7 @@ class StaffSettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_settings)
+        setContentView(R.layout.activity_staff_settings)
 
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
@@ -61,6 +61,11 @@ class StaffSettingsActivity : AppCompatActivity() {
             v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             insets
         }
+
+        // Setup Drawer
+        StaffDrawerHelper.setup(this, menuButtonId = R.id.btnOpenMenu)
+
+        // ⬇️ MANUAL BOTTOM NAV SETUP (Bypass StaffBottomNavHelper to guarantee it loads)
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
         ViewCompat.setOnApplyWindowInsetsListener(bottomNav) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -68,8 +73,28 @@ class StaffSettingsActivity : AppCompatActivity() {
             insets
         }
 
-        StaffDrawerHelper.setup(this, menuButtonId = R.id.btnOpenMenu)
-        StaffBottomNavHelper.setup(this, currentTab = 0)
+        bottomNav.menu.clear()
+        bottomNav.inflateMenu(R.menu.menu_bottom_nav_staff) // MUST EXIST
+
+        bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_staff_home -> {
+                    startActivity(Intent(this, StaffHomeActivity::class.java))
+                    finish()
+                    true
+                }
+                R.id.nav_staff_queue -> {
+                    startActivity(Intent(this, StaffQueueActivity::class.java))
+                    true
+                }
+                R.id.nav_staff_qr -> {
+                    startActivity(Intent(this, QRPassActivity::class.java))
+                    true
+                }
+                else -> false
+            }
+        }
+        // ⬆️ END MANUAL SETUP
 
         val uid = auth.currentUser?.uid
         if (uid == null) {
