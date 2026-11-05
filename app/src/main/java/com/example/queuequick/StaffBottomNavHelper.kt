@@ -9,6 +9,7 @@ object StaffBottomNavHelper {
     fun setup(activity: Activity, currentTab: Int = 0) {
         val nav = activity.findViewById<BottomNavigationView>(R.id.bottomNav) ?: return
 
+        // ⬇️ MUST BE menu_bottom_nav_staff
         nav.menu.clear()
         nav.inflateMenu(R.menu.menu_bottom_nav_staff)
 
