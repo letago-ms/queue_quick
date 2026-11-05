@@ -32,6 +32,7 @@ class StaffAnalyticsActivity : AppCompatActivity() {
     private lateinit var lineChart: LineChart
     private lateinit var pieChart: PieChart
     private lateinit var legendContainer: LinearLayout
+    private var currentAnalytics: AnalyticsRepository.Analytics? = null
 
     private val rangeOptions = listOf("Last 7 Days", "Last 30 Days", "Today")
     private val rangeDays = listOf(7, 30, 1)
@@ -81,13 +82,29 @@ class StaffAnalyticsActivity : AppCompatActivity() {
 
         // Placeholder actions
         findViewById<Button>(R.id.btnGenerateReport).setOnClickListener {
-            Toast.makeText(this, "Generating report…", Toast.LENGTH_SHORT).show()
+            val data = currentAnalytics
+            if (data != null) {
+                Toast.makeText(this, "Generating PDF…", Toast.LENGTH_SHORT).show()
+                ReportGenerator.generatePdf(this, data)
+            } else {
+                Toast.makeText(this, "No data available yet", Toast.LENGTH_SHORT).show()
+            }
         }
         findViewById<Button>(R.id.btnExportPdf).setOnClickListener {
-            Toast.makeText(this, "Export PDF — coming soon", Toast.LENGTH_SHORT).show()
+            val data = currentAnalytics
+            if (data != null) {
+                ReportGenerator.generatePdf(this, data)
+            } else {
+                Toast.makeText(this, "No data available yet", Toast.LENGTH_SHORT).show()
+            }
         }
         findViewById<Button>(R.id.btnExportCsv).setOnClickListener {
-            Toast.makeText(this, "Export CSV — coming soon", Toast.LENGTH_SHORT).show()
+            val data = currentAnalytics
+            if (data != null) {
+                ReportGenerator.generateCsv(this, data)
+            } else {
+                Toast.makeText(this, "No data available yet", Toast.LENGTH_SHORT).show()
+            }
         }
 
         // Style the charts once
@@ -102,6 +119,8 @@ class StaffAnalyticsActivity : AppCompatActivity() {
         AnalyticsRepository.loadAnalytics(days) { a ->
             if (isFinishing || isDestroyed) return@loadAnalytics
 
+            currentAnalytics = a // Save for export
+
             findViewById<TextView>(R.id.txtTotalPatients).text = a.totalPatients.toString()
             findViewById<TextView>(R.id.txtAvgWait).text =
                 if (a.avgWaitMinutes == 0) "0m" else "${a.avgWaitMinutes}m"
@@ -113,7 +132,7 @@ class StaffAnalyticsActivity : AppCompatActivity() {
         }
     }
 
-    //  Line chart
+    // ───────────── Line chart ─────────────
 
     private fun styleLineChart() {
         lineChart.apply {
@@ -169,7 +188,7 @@ class StaffAnalyticsActivity : AppCompatActivity() {
         lineChart.invalidate()
     }
 
-    // Pie chart
+    // ───────────── Pie chart ─────────────
 
     private fun stylePieChart() {
         pieChart.apply {
