@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="My Virtual Queue"
+            android:textSize="28sp"
+            android:textStyle="bold"/>
+
+        <TextView
+                android:id="@+id/tvQueueNumber"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Your queue number: Not Joined"
+                android:textSize="20sp"
+                android:layout_marginTop="20dp" />
+
+        <TextView
+            android:id="@+id/tvPeopleAhead"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="People Ahead: --"
+            android:textSize="16sp"
+            android:layout_marginTop="20dp"/>
+
+        <TextView
+            android:id="@+id/tvQueueStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Status:Not in queue"
+            android:textSize="16sp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="20dp"/>
+
+        <Button
+            android:id="@+id/btnJoinQueue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Join Queue"/>
+
+        <Button
+            android:id="@+id/btnRefreshQueue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Refresh Queue"/>
+
+        <Button
+            android:id="@+id/btnCancelQueue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cancel My Queue Ticket"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Patients in the queue"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="10dp"/>
+
+        <TextView
+            android:id="@+id/tvQueueMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Loading queue..."
+            android:padding="8dp"/>
+
+        <LinearLayout
+            android:id="@+id/layoutQueueList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"/>
+
+
+
+
+
+    </LinearLayout>
+</ScrollView>

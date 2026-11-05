@@ -22,12 +22,7 @@
         android:layout_height="wrap_content"
         android:hint="Hospital department"
         android:layout_marginBottom="15dp"/>
-        <EditText
-            android:id="@+id/etDepartment"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Hospital department1"
-            android:layout_marginBottom="15dp"/>
+
     <Button
         android:id="@+id/btnJoinQueue"
         android:layout_width="match_parent"

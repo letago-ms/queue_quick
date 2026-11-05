@@ -3,13 +3,11 @@ plugins {
 }
 
 android {
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    namespace = "com.example.queuequick"
+    compileSdk = 36
 
     defaultConfig {
+        applicationId = "com.example.queuequick"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -39,6 +37,9 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
