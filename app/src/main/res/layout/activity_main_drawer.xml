@@ -13,12 +13,14 @@
     tools:openDrawer="start">
 
     <!-- Content host -->
+
+    <!-- Drawer panel -->
+
     <FrameLayout
         android:id="@+id/contentContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Drawer panel -->
     <include
         layout="@layout/nav_drawer_content"
         android:layout_width="308dp"

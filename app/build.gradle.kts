@@ -61,6 +61,8 @@ dependencies {
 
 // Provides the Google ID token needed for Firebase authentication
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    //biometrics
+    implementation("androidx.biometric:biometric:1.1.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)

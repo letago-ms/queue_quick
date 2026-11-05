@@ -27,7 +27,40 @@ class SplashActivity : AppCompatActivity() {
             goTo(LoginActivity::class.java)
             return
         }
-        FirebaseFirestore.getInstance().collection("users").document(user.uid).get()
+
+        // Check if biometric is enabled before auto-routing
+        FirebaseFirestore.getInstance().collection("users").document(user.uid)
+            .collection("preferences").document("default").get()
+            .addOnSuccessListener { doc ->
+                val biometricEnabled = doc.getBoolean("biometric") ?: false
+
+                if (biometricEnabled && BiometricHelper.canAuthenticate(this)) {
+                    // Show fingerprint/face prompt
+                    BiometricHelper.showPrompt(
+                        activity = this,
+                        onSuccess = {
+                            // Auth passed, continue routing
+                            routeBasedOnRole(user.uid)
+                        },
+                        onError = { error ->
+                            // Fires if they tap "Use password" or cancel
+                            android.util.Log.d("Biometric", "Auth failed/cancelled: $error")
+                            FirebaseAuth.getInstance().signOut()
+                            goTo(LoginActivity::class.java)
+                        }
+                    )
+                } else {
+                    // No biometric, just route normally
+                    routeBasedOnRole(user.uid)
+                }
+            }
+            .addOnFailureListener {
+                routeBasedOnRole(user.uid) // Offline? Just route normally.
+            }
+    }
+
+    private fun routeBasedOnRole(uid: String) {
+        FirebaseFirestore.getInstance().collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
                 val role = doc.getString("role") ?: "Patient"
                 val target = if (role.equals("Staff", ignoreCase = true))

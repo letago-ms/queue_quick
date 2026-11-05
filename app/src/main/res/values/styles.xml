@@ -143,9 +143,10 @@
         <item name="android:scaleType">fitCenter</item>
     </style>
 
-    <style name="QQ.Switch" parent="Widget.MaterialComponents.CompoundButton.Switch">
+    <style name="QQ.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="thumbTint">@color/qq_white</item>
-        <item name="trackTint">@color/qq_green</item>
+        <item name="trackTint">@color/qq_accent</item>
+        <item name="trackDecorationTint">@color/qq_accent</item>
     </style>
 
     <style name="QQ.BottomNav" parent="Widget.MaterialComponents.BottomNavigationView">
