@@ -108,6 +108,26 @@ class EnterQueueActivity : AppCompatActivity() {
     }
 
     private fun joinQueue(patientUid: String) {
+        val savedTicket = OfflineQueueDbHelper.getInstance(this)
+            .getLatestLocalTicket(patientUid, QueueRepository.DEMO_QUEUE_ID)
+        if (savedTicket?.status in listOf("PENDING_SYNC", "PENDING_CANCEL", "ACTIVE", "JOIN_SYNCED")) {
+            val message = if (savedTicket?.status == "PENDING_CANCEL") {
+                R.string.queue_cancel_pending
+            } else if (savedTicket?.status == "PENDING_SYNC") {
+                R.string.queue_join_pending
+            } else {
+                R.string.queue_already_joined
+            }
+            val text = if (savedTicket?.status == "ACTIVE" || savedTicket?.status == "JOIN_SYNCED") {
+                getString(message, savedTicket.ticketNumber ?: 0L)
+            } else {
+                getString(message)
+            }
+            Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+            startActivity(Intent(this, ViewQueueActivity::class.java))
+            finish()
+            return
+        }
         joining = true
         val btn = findViewById<Button>(R.id.btnJoinQueue)
         btn.isEnabled = false
@@ -144,27 +164,29 @@ class EnterQueueActivity : AppCompatActivity() {
     }
 
     private fun doJoin(patientUid: String, displayName: String) {
-        QueueRepository.joinQueue(
+        QueueRepository.joinQueueWithOfflineSupport(
+            context = this,
             patientUid = patientUid,
             patientName = displayName,
-            onSuccess = { entry ->
-                Toast.makeText(
-                    this,
-                    "You're in! Ticket Q-${entry.ticketNumber}",
-                    Toast.LENGTH_LONG
-                ).show()
+            onComplete = { outcome, entry ->
+                if (outcome == QueueRepository.JoinOutcome.PENDING_OFFLINE) {
+                    Toast.makeText(this, R.string.queue_join_pending, Toast.LENGTH_LONG).show()
+                } else {
+                    val joinedEntry = checkNotNull(entry)
+                    Toast.makeText(
+                        this,
+                        getString(R.string.queue_join_success, joinedEntry.ticketNumber),
+                        Toast.LENGTH_LONG
+                    ).show()
 
-                // Start foreground service (required for Android 8+)
-                val serviceIntent = Intent(this, QueueTrackerService::class.java)
-                android.util.Log.d("QueueQuick", "Attempting to start QueueTrackerService")
-                try {
-                    startService(serviceIntent)
-                    android.util.Log.d("QueueQuick", "startService called successfully")
-                } catch (e: Exception) {
-                    android.util.Log.e("QueueQuick", "startService FAILED", e)
-                    Toast.makeText(this, "Background tracking failed to start", Toast.LENGTH_LONG).show()
+                    val serviceIntent = Intent(this, QueueTrackerService::class.java)
+                    try {
+                        startService(serviceIntent)
+                    } catch (e: Exception) {
+                        android.util.Log.e("QueueQuick", "Background tracking failed to start", e)
+                        Toast.makeText(this, "Background tracking failed to start", Toast.LENGTH_LONG).show()
+                    }
                 }
-
                 startActivity(Intent(this, ViewQueueActivity::class.java))
                 finish()
             },

@@ -74,6 +74,14 @@ object QueueRepository {
                 ),
                 "JOIN"
             )
+            OfflineQueueSyncScheduler.enqueue(context)
+            LocalNotificationHelper.showNotification(
+                context,
+                context.getString(R.string.queue_join_pending_title),
+                context.getString(R.string.queue_join_pending),
+                vibrate = false,
+                notificationId = LocalNotificationHelper.queueActionNotificationId(ticketId)
+            )
             onComplete(JoinOutcome.PENDING_OFFLINE, null)
             return
         }
@@ -97,6 +105,12 @@ object QueueRepository {
                         ticketNumber = entry.ticketNumber
                     )
                 )
+                LocalNotificationHelper.showNotification(
+                    context,
+                    context.getString(R.string.queue_joined_notification_title),
+                    context.getString(R.string.queue_joined_notification_body, entry.ticketNumber),
+                    notificationId = LocalNotificationHelper.queueActionNotificationId(entry.id)
+                )
                 onComplete(JoinOutcome.SYNCED, entry)
             },
             onError = { error ->
@@ -115,6 +129,14 @@ object QueueRepository {
                         priority = priority
                     ),
                     "JOIN"
+                )
+                OfflineQueueSyncScheduler.enqueue(context)
+                LocalNotificationHelper.showNotification(
+                    context,
+                    context.getString(R.string.queue_join_pending_title),
+                    context.getString(R.string.queue_join_pending),
+                    vibrate = false,
+                    notificationId = LocalNotificationHelper.queueActionNotificationId(ticketId)
                 )
                 onComplete(JoinOutcome.PENDING_OFFLINE, null)
             }
@@ -276,6 +298,14 @@ object QueueRepository {
                 status = "PENDING_CANCEL",
                 actionType = "CANCEL"
             )
+            OfflineQueueSyncScheduler.enqueue(context)
+            LocalNotificationHelper.showNotification(
+                context,
+                context.getString(R.string.queue_cancel_pending_title),
+                context.getString(R.string.queue_cancel_pending),
+                vibrate = false,
+                notificationId = LocalNotificationHelper.queueActionNotificationId(ticketId, cancellation = true)
+            )
             onComplete(CancelOutcome.PENDING_OFFLINE)
             return
         }
@@ -289,6 +319,17 @@ object QueueRepository {
                         status = "PENDING_CANCEL",
                         actionType = "CANCEL"
                     )
+                    OfflineQueueSyncScheduler.enqueue(context)
+                    LocalNotificationHelper.showNotification(
+                        context,
+                        context.getString(R.string.queue_cancel_pending_title),
+                        context.getString(R.string.queue_cancel_pending),
+                        vibrate = false,
+                        notificationId = LocalNotificationHelper.queueActionNotificationId(
+                            ticketId,
+                            cancellation = true
+                        )
+                    )
                     onComplete(CancelOutcome.PENDING_OFFLINE)
                     return@cancelRemote
                 }
@@ -301,6 +342,17 @@ object QueueRepository {
                 localDb.updateLocalTicket(updatedTicket)
             } else {
                 localDb.updateLocalTicketStatus(ticketId, queueId, status)
+            }
+            if (result == CancelOutcome.CANCELLED) {
+                LocalNotificationHelper.showNotification(
+                    context,
+                    context.getString(R.string.queue_cancelled_notification_title),
+                    context.getString(R.string.queue_cancelled_notification_body),
+                    notificationId = LocalNotificationHelper.queueActionNotificationId(
+                        ticketId,
+                        cancellation = true
+                    )
+                )
             }
             onComplete(result ?: CancelOutcome.CANCELLED)
         }
@@ -316,7 +368,7 @@ object QueueRepository {
     fun syncPendingCancel(
         context: Context,
         ticket: OfflineQueueDbHelper.LocalTicket,
-        onHandled: () -> Unit,
+        onHandled: (CancelOutcome) -> Unit,
         onError: (Exception) -> Unit
     ) {
         cancelRemote(ticket.ticketId, ticket.queueId) { result, error ->
@@ -327,7 +379,7 @@ object QueueRepository {
             OfflineQueueDbHelper.getInstance(context).updateLocalTicket(
                 ticket.copy(status = if (result == CancelOutcome.EXPIRED) "EXPIRED" else "CANCEL_SYNCED")
             )
-            onHandled()
+            onHandled(result ?: CancelOutcome.CANCELLED)
         }
     }
 

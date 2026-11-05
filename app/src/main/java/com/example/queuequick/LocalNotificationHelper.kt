@@ -12,7 +12,18 @@ object LocalNotificationHelper {
 
     private const val CHANNEL_ID = "queue_quick_updates"
 
-    fun showNotification(context: Context, title: String, body: String, vibrate: Boolean = true) {
+    fun queueActionNotificationId(ticketId: String, cancellation: Boolean = false): Int {
+        val base = 10000 + Math.floorMod(ticketId.hashCode(), 1_000_000) * 2
+        return base + if (cancellation) 1 else 0
+    }
+
+    fun showNotification(
+        context: Context,
+        title: String,
+        body: String,
+        vibrate: Boolean = true,
+        notificationId: Int = 1001
+    ) {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -49,6 +60,6 @@ object LocalNotificationHelper {
             builder.setPriority(NotificationCompat.PRIORITY_DEFAULT)
         }
 
-        notificationManager.notify(1001, builder.build())
+        notificationManager.notify(notificationId, builder.build())
     }
 }

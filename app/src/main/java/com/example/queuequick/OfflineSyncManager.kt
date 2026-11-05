@@ -115,18 +115,35 @@ object OfflineSyncManager {
 
     fun syncOfflineActions(
         context: Context,
-        onActionSynced: ((OfflineQueueDbHelper.LocalTicket) -> Unit)? = null
+        onActionSynced: ((OfflineQueueDbHelper.LocalTicket) -> Unit)? = null,
+        onComplete: ((Boolean) -> Unit)? = null
     ) {
-        if (!NetworkUtils.isNetworkAvailable(context)) return
+        if (!NetworkUtils.isNetworkAvailable(context)) {
+            onComplete?.invoke(false)
+            return
+        }
 
         val dbHelper = OfflineQueueDbHelper.getInstance(context)
         val pending = dbHelper.getPendingSyncActions()
+        if (pending.isEmpty()) {
+            onComplete?.invoke(true)
+            return
+        }
+
         fun processNext(index: Int) {
-            if (index >= pending.size || !NetworkUtils.isNetworkAvailable(context)) return
+            if (index >= pending.size) {
+                onComplete?.invoke(true)
+                return
+            }
+            if (!NetworkUtils.isNetworkAvailable(context)) {
+                onComplete?.invoke(false)
+                return
+            }
             val action = pending[index]
             val ticket = dbHelper.getLocalTicket(action.ticketId)
             if (ticket == null) {
                 Log.e(TAG, "Cannot sync ${action.actionType}: local ticket ${action.ticketId} is missing")
+                onComplete?.invoke(false)
                 return
             }
 
@@ -136,22 +153,59 @@ object OfflineSyncManager {
                     ticket = ticket,
                     onSuccess = {
                         dbHelper.deleteSyncAction(action.syncId)
-                        dbHelper.getLocalTicket(ticket.ticketId)?.let { onActionSynced?.invoke(it) }
+                        dbHelper.getLocalTicket(ticket.ticketId)?.let { syncedTicket ->
+                            LocalNotificationHelper.showNotification(
+                                context,
+                                context.getString(R.string.queue_joined_notification_title),
+                                context.getString(
+                                    R.string.queue_joined_notification_body,
+                                    syncedTicket.ticketNumber ?: 0L
+                                ),
+                                notificationId = LocalNotificationHelper.queueActionNotificationId(ticket.ticketId)
+                            )
+                            onActionSynced?.invoke(syncedTicket)
+                        }
                         processNext(index + 1)
                     },
-                    onError = { Log.e(TAG, "Failed to sync join ${ticket.ticketId}: ${it.message}") }
+                    onError = {
+                        Log.e(TAG, "Failed to sync join ${ticket.ticketId}: ${it.message}")
+                        onComplete?.invoke(false)
+                    }
                 )
                 "CANCEL" -> QueueRepository.syncPendingCancel(
                     context = context,
                     ticket = ticket,
-                    onHandled = {
+                    onHandled = { outcome ->
                         dbHelper.deleteSyncAction(action.syncId)
-                        dbHelper.getLocalTicket(ticket.ticketId)?.let { onActionSynced?.invoke(it) }
+                        val syncedTicket = dbHelper.getLocalTicket(ticket.ticketId)
+                        val (title, body) = if (outcome == QueueRepository.CancelOutcome.EXPIRED) {
+                            context.getString(R.string.queue_cancel_expired_notification_title) to
+                                context.getString(R.string.queue_cancel_expired_notification_body)
+                        } else {
+                            context.getString(R.string.queue_cancelled_notification_title) to
+                                context.getString(R.string.queue_cancelled_notification_body)
+                        }
+                        LocalNotificationHelper.showNotification(
+                            context,
+                            title,
+                            body,
+                            notificationId = LocalNotificationHelper.queueActionNotificationId(
+                                ticket.ticketId,
+                                cancellation = true
+                            )
+                        )
+                        syncedTicket?.let { onActionSynced?.invoke(it) }
                         processNext(index + 1)
                     },
-                    onError = { Log.e(TAG, "Failed to sync cancel ${ticket.ticketId}: ${it.message}") }
+                    onError = {
+                        Log.e(TAG, "Failed to sync cancel ${ticket.ticketId}: ${it.message}")
+                        onComplete?.invoke(false)
+                    }
                 )
-                else -> Log.e(TAG, "Unsupported offline action type: ${action.actionType}")
+                else -> {
+                    Log.e(TAG, "Unsupported offline action type: ${action.actionType}")
+                    onComplete?.invoke(false)
+                }
             }
         }
         processNext(0)
