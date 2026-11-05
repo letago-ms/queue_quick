@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">QueueQuick</string>
+    <string name="action_sso_sign_in">Qhubeka nge-SSO</string>
     <string name="settings_title">Izilungiselelo</string>
     <string name="settings_subtitle">Akhawunti &amp; Nokuthandwayo</string>
     <string name="settings_personal_details">Imininingwane Yakho</string>

@@ -33,10 +33,15 @@ class LoginActivity : AppCompatActivity() {
         val email = findViewById<EditText>(R.id.etEmail)
         val password = findViewById<EditText>(R.id.etPassword)
         val loginButton = findViewById<Button>(R.id.btnLogin)
+        val ssoButton = findViewById<Button>(R.id.btnSsoLogin)
         val registerText = findViewById<TextView>(R.id.tvRegister)
 
         // Password reveal toggle
         PasswordToggleHelper.attach(R.id.btnTogglePassword, password, this)
+
+        ssoButton?.setOnClickListener {
+            Toast.makeText(this, "Single Sign-On (SSO) coming soon", Toast.LENGTH_SHORT).show()
+        }
 
         loginButton.setOnClickListener {
             val emailText = email.text.toString().trim()

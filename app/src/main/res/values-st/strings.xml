@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">QueueQuick</string>
+    <string name="action_sso_sign_in">Tswela pele ka SSO</string>
     <string name="settings_title">Dihlophiso</string>
     <string name="settings_subtitle">Akaonto le Dikgetho tsa App</string>
     <string name="settings_personal_details">Dintlha tsa Hao</string>

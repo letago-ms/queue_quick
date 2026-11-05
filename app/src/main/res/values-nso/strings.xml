@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">QueueQuick</string>
+    <string name="action_sso_sign_in">Tswelapele ka SSO</string>
     <string name="settings_title">Dipeakanyo</string>
     <string name="settings_subtitle">Akhaonte le Dipeakanyo tša App</string>
     <string name="settings_personal_details">Dintlha tša Gago</string>

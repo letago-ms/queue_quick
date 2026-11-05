@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">QueueQuick</string>
+    <string name="action_sso_sign_in">Gaan voort met Enkelaanmelding (SSO)</string>
     <string name="settings_title">Instellings</string>
     <string name="settings_subtitle">Rekening &amp; App Voorkeure</string>
     <string name="settings_personal_details">Persoonlike Besonderhede</string>
