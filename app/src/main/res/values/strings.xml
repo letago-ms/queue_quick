@@ -300,4 +300,8 @@
         <item quantity="other">%1$d hr ago</item>
     </plurals>
 
+
+    <!-- Google OAuth client ID used for Google Sign-In -->
+    <string name="google_signin_client_id" translatable="false">231836172235-jvsfqfatif5p72l2qo3bq5u6rov2ufoa.apps.googleusercontent.com</string>
+
 </resources>
