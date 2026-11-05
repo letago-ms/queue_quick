@@ -17,13 +17,11 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 
-
 class ViewQueueActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
     private var drawerListener: ListenerRegistration? = null
-
     private var entryListener: ListenerRegistration? = null
     private var positionListener: ListenerRegistration? = null
 
@@ -95,15 +93,12 @@ class ViewQueueActivity : AppCompatActivity() {
                 finish()
                 return@observeMyEntry
             }
+
             bindEntry(entry)
 
-            positionListener?.remove()
-            positionListener = QueueRepository.observeWaitingAhead(entry.ticketNumber) { ahead ->
-                if (isFinishing || isDestroyed) return@observeWaitingAhead
-                bindPosition(ahead ?: 0)
-            }
+
         }
-    }
+    } // ⬅️ End of onCreate
 
     private fun bindEntry(entry: QueueRepository.Entry) {
         findViewById<TextView>(R.id.txtTicketNumber).text = "Q-${entry.ticketNumber}"
