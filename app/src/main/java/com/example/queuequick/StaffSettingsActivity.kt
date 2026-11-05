@@ -121,20 +121,6 @@ class StaffSettingsActivity : AppCompatActivity() {
             pickImageLauncher.launch("image/*")
         }
 
-        findViewById<View?>(R.id.rowChangePassword)?.setOnClickListener {
-            val email = auth.currentUser?.email
-            if (!email.isNullOrEmpty()) {
-                auth.sendPasswordResetEmail(email)
-                    .addOnSuccessListener {
-                        Toast.makeText(this, "Password reset email sent to $email", Toast.LENGTH_LONG).show()
-                    }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(this, "Failed to send reset email: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
-                    }
-            } else {
-                Toast.makeText(this, "No registered email address found", Toast.LENGTH_SHORT).show()
-            }
-        }
 
         findViewById<View?>(R.id.btnLogout)?.setOnClickListener {
             StaffAuthHelper.confirmAndLogout(this)

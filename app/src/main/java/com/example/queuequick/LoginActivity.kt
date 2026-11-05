@@ -49,6 +49,35 @@ class LoginActivity : AppCompatActivity() {
         val ssoButton = findViewById<Button>(R.id.btnSsoLogin)
         val registerText = findViewById<TextView>(R.id.tvRegister)
 
+        // Find the Forgot Password link on the login screen.
+        val forgotPassword = findViewById<TextView>(R.id.txtForgotPassword)
+
+// Send a password-reset email when the link is clicked.
+        forgotPassword.setOnClickListener {
+            val emailText = email.text.toString().trim()
+
+            if (emailText.isEmpty()) {
+                email.error = "Please enter your email address"
+                return@setOnClickListener
+            }
+
+            auth.sendPasswordResetEmail(emailText)
+                .addOnSuccessListener {
+                    Toast.makeText(
+                        this,
+                        "If the account is eligible, a password reset email will be sent.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                .addOnFailureListener {
+                    Toast.makeText(
+                        this,
+                        "Unable to send reset email. Please try again.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+        }
+
         // Password reveal toggle
         PasswordToggleHelper.attach(R.id.btnTogglePassword, password, this)
 
