@@ -114,6 +114,30 @@ class QRScannerActivity : AppCompatActivity() {
             return
         }
 
+        val localTicket = OfflineQueueDbHelper.getInstance(this)
+            .getLatestLocalTicket(uid, queueId)
+        if (localTicket != null &&
+            localTicket.status in listOf("PENDING_SYNC", "PENDING_CANCEL", "ACTIVE", "JOIN_SYNCED")
+        ) {
+            val savedTicket = localTicket
+            val message = if (savedTicket.status == "PENDING_CANCEL") {
+                R.string.queue_cancel_pending
+            } else if (savedTicket.status == "PENDING_SYNC") {
+                R.string.queue_join_pending
+            } else {
+                R.string.queue_already_joined
+            }
+            val text = if (savedTicket.status == "ACTIVE" || savedTicket.status == "JOIN_SYNCED") {
+                getString(message, savedTicket.ticketNumber ?: 0L)
+            } else {
+                getString(message)
+            }
+            Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+            startActivity(Intent(this, ViewQueueActivity::class.java))
+            finish()
+            return
+        }
+
         // Check if they already have an active entry in ANY queue
         QueueRepository.findActiveEntry(uid) { existing ->
             if (existing != null) {
@@ -133,6 +157,22 @@ class QRScannerActivity : AppCompatActivity() {
     }
 
     private fun confirmJoin(queueId: String, uid: String) {
+        if (!NetworkUtils.isNetworkAvailable(this)) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.queue_join_pending_title)
+                .setMessage(R.string.queue_offline_join_confirm)
+                .setNegativeButton(android.R.string.cancel) { _, _ ->
+                    handlingResult = false
+                    barcodeView.resume()
+                }
+                .setPositiveButton(R.string.action_join_queue) { _, _ ->
+                    doJoin(queueId, uid)
+                }
+                .setCancelable(false)
+                .show()
+            return
+        }
+
         // Fetch the queue's display info first
         FirebaseFirestore.getInstance()
             .collection("queues").document(queueId).get()
@@ -185,51 +225,41 @@ class QRScannerActivity : AppCompatActivity() {
                 val display = listOf(name, surname).filter { it.isNotEmpty() }
                     .joinToString(" ").ifEmpty { "Patient" }
 
-                QueueRepository.joinQueue(
-                    patientUid = uid,
-                    patientName = display,
-                    queueId = queueId,
-                    onSuccess = { entry ->
-                        Toast.makeText(
-                            this,
-                            "You're in! Ticket Q-${entry.ticketNumber}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        startActivity(Intent(this, ViewQueueActivity::class.java))
-                        finish()
-                    },
-                    onError = { e ->
-                        Toast.makeText(
-                            this,
-                            "Couldn't join: ${e.localizedMessage}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        handlingResult = false
-                        barcodeView.resume()
-                    }
-                )
+                submitJoin(queueId, uid, display)
             }
             .addOnFailureListener {
                 // Fall back to generic name
-                QueueRepository.joinQueue(
-                    patientUid = uid,
-                    patientName = "Patient",
-                    queueId = queueId,
-                    onSuccess = { entry ->
-                        startActivity(Intent(this, ViewQueueActivity::class.java))
-                        finish()
-                    },
-                    onError = { e ->
-                        Toast.makeText(this, "Couldn't join: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
-                        handlingResult = false
-                        barcodeView.resume()
-                    }
-                )
+                submitJoin(queueId, uid, "Patient")
             }
+    }
+
+    private fun submitJoin(queueId: String, uid: String, displayName: String) {
+        QueueRepository.joinQueueWithOfflineSupport(
+            context = this,
+            patientUid = uid,
+            patientName = displayName,
+            queueId = queueId,
+            onComplete = { outcome, entry ->
+                val message = if (outcome == QueueRepository.JoinOutcome.SYNCED) {
+                    getString(R.string.queue_join_success, checkNotNull(entry).ticketNumber)
+                } else {
+                    getString(R.string.queue_join_pending)
+                }
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                startActivity(Intent(this, ViewQueueActivity::class.java))
+                finish()
+            },
+            onError = { e ->
+                Toast.makeText(this, "Couldn't join: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                handlingResult = false
+                barcodeView.resume()
+            }
+        )
     }
 
     override fun onResume() {
         super.onResume()
+        OfflineQueueSyncScheduler.enqueue(this)
         if (::barcodeView.isInitialized) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
                 == PackageManager.PERMISSION_GRANTED

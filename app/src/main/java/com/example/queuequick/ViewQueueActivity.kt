@@ -26,6 +26,7 @@ class ViewQueueActivity : AppCompatActivity() {
     private var positionListener: ListenerRegistration? = null
 
     private var myEntry: QueueRepository.Entry? = null
+    private var localTicket: OfflineQueueDbHelper.LocalTicket? = null
     private var avgServiceMinutes: Long = 10
     private var lastAheadCount: Int = 0
 
@@ -67,6 +68,9 @@ class ViewQueueActivity : AppCompatActivity() {
             finish()
             return
         }
+        localTicket = OfflineQueueDbHelper.getInstance(this)
+            .getLatestLocalTicket(uid, QueueRepository.DEMO_QUEUE_ID)
+        OfflineQueueSyncScheduler.enqueue(this)
 
         // Load avg service + dept info
         db.collection("queues").document(QueueRepository.DEMO_QUEUE_ID).get()
@@ -86,8 +90,32 @@ class ViewQueueActivity : AppCompatActivity() {
         // Observe my entry live
         entryListener = QueueRepository.observeMyEntry(uid) { entry ->
             if (isFinishing || isDestroyed) return@observeMyEntry
+            localTicket = OfflineQueueDbHelper.getInstance(this)
+                .getLatestLocalTicket(uid, QueueRepository.DEMO_QUEUE_ID)
+            if (localTicket?.status == "PENDING_CANCEL" ||
+                (localTicket?.status == "PENDING_SYNC" && entry == null)
+            ) {
+                showPendingTicket(checkNotNull(localTicket))
+                return@observeMyEntry
+            }
             myEntry = entry
             if (entry == null) {
+                val savedTicket = localTicket
+                if (savedTicket?.ticketNumber != null &&
+                    (savedTicket.status == "ACTIVE" || savedTicket.status == "JOIN_SYNCED")
+                ) {
+                    bindEntry(
+                        QueueRepository.Entry(
+                            id = savedTicket.ticketId,
+                            patientUid = savedTicket.patientUid,
+                            patientName = savedTicket.patientName,
+                            ticketNumber = savedTicket.ticketNumber,
+                            joinedAt = savedTicket.timestamp,
+                            priority = savedTicket.priority
+                        )
+                    )
+                    return@observeMyEntry
+                }
                 Toast.makeText(this, R.string.queue_not_joined, Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this, EnterQueueActivity::class.java))
                 finish()
@@ -101,8 +129,10 @@ class ViewQueueActivity : AppCompatActivity() {
     } // ⬅️ End of onCreate
 
     private fun bindEntry(entry: QueueRepository.Entry) {
+        findViewById<TextView>(R.id.txtOfflineSyncMessage).visibility = View.GONE
         findViewById<TextView>(R.id.txtTicketNumber).text = "Q-${entry.ticketNumber}"
         findViewById<TextView>(R.id.txtPatientName).text = entry.patientName
+        findViewById<LinearLayout>(R.id.btnCancelTicket).isEnabled = true
 
         val statusView = findViewById<TextView>(R.id.txtTicketStatus)
         when (entry.status) {
@@ -121,6 +151,28 @@ class ViewQueueActivity : AppCompatActivity() {
                 finish()
             }
         }
+    }
+
+    private fun showPendingTicket(ticket: OfflineQueueDbHelper.LocalTicket) {
+        val isCancellationPending = ticket.status == "PENDING_CANCEL"
+        findViewById<TextView>(R.id.txtTicketStatus).setText(
+            if (isCancellationPending) R.string.queue_status_pending_cancel
+            else R.string.queue_status_pending_sync
+        )
+        findViewById<TextView>(R.id.txtTicketNumber).text =
+            ticket.ticketNumber?.let { "Q-$it" } ?: getString(R.string.queue_ticket_number_pending)
+        findViewById<TextView>(R.id.txtPatientName).text = ticket.patientName
+        findViewById<TextView>(R.id.txtOfflineSyncMessage).apply {
+            setText(
+                if (isCancellationPending) R.string.queue_pending_cancellation
+                else R.string.queue_pending_ticket
+            )
+            visibility = View.VISIBLE
+        }
+        findViewById<TextView>(R.id.txtPosition).text = getString(R.string.queue_ticket_number_pending)
+        findViewById<TextView>(R.id.txtEstimatedWait).text =
+            getString(if (isCancellationPending) R.string.queue_pending_cancellation else R.string.queue_pending_ticket)
+        findViewById<LinearLayout>(R.id.btnCancelTicket).isEnabled = !isCancellationPending
     }
 
     private fun bindPosition(ahead: Int) {
@@ -159,20 +211,36 @@ class ViewQueueActivity : AppCompatActivity() {
 
     private fun doCancel() {
         val entry = myEntry
-        if (entry == null) {
+        val ticketId = entry?.id ?: localTicket?.ticketId
+        if (ticketId == null) {
             Toast.makeText(this, R.string.queue_no_ticket_to_cancel, Toast.LENGTH_SHORT).show()
             return
         }
-        QueueRepository.cancelMyEntry(entry.id) { ok ->
-            if (isFinishing || isDestroyed) return@cancelMyEntry
-            if (ok) {
-                Toast.makeText(this, R.string.queue_ticket_cancelled, Toast.LENGTH_SHORT).show()
-                startActivity(Intent(this, PatientHomeActivity::class.java))
-                finish()
-            } else {
+        QueueRepository.cancelQueue(
+            context = this,
+            ticketId = ticketId,
+            queueId = entry?.let { QueueRepository.DEMO_QUEUE_ID } ?: localTicket?.queueId
+                ?: QueueRepository.DEMO_QUEUE_ID,
+            onComplete = { outcome ->
+                if (!isFinishing && !isDestroyed) {
+                    if (outcome == QueueRepository.CancelOutcome.PENDING_OFFLINE) {
+                        localTicket = OfflineQueueDbHelper.getInstance(this)
+                            .getLocalTicket(ticketId)
+                        Toast.makeText(this, R.string.queue_cancel_pending, Toast.LENGTH_LONG).show()
+                        localTicket?.let(::showPendingTicket)
+                    } else if (outcome == QueueRepository.CancelOutcome.CANCELLED) {
+                        Toast.makeText(this, R.string.queue_ticket_cancelled, Toast.LENGTH_SHORT).show()
+                        startActivity(Intent(this, PatientHomeActivity::class.java))
+                        finish()
+                    } else {
+                        Toast.makeText(this, R.string.queue_cancel_failed, Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
+            onError = {
                 Toast.makeText(this, R.string.queue_cancel_failed, Toast.LENGTH_LONG).show()
             }
-        }
+        )
     }
 
     override fun onStop() {

@@ -6,15 +6,24 @@ import androidx.core.os.LocaleListCompat
 object LanguageHelper {
 
     fun setAppLanguage(languageCode: String) {
-        AppCompatDelegate.setApplicationLocales(
-            LocaleListCompat.forLanguageTags(languageCode)
-        )
+        val tag = when (languageCode.lowercase()) {
+            "zu" -> "zu"
+            "af" -> "af"
+            "st" -> "st"
+            else -> "en"
+        }
+        val localeList = LocaleListCompat.forLanguageTags(tag)
+        AppCompatDelegate.setApplicationLocales(localeList)
     }
 
     fun getAppLanguage(): String {
-        return AppCompatDelegate.getApplicationLocales()
-            .toLanguageTags()
-            .substringBefore('-')
-            .ifEmpty { "en" }
+        val locales = AppCompatDelegate.getApplicationLocales()
+        if (!locales.isEmpty) {
+            val tag = locales[0]?.language.orEmpty().lowercase()
+            if (tag in listOf("zu", "af", "st", "en")) {
+                return tag
+            }
+        }
+        return "en"
     }
 }
