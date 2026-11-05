@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 
 class QueueTrackerService : Service() {
@@ -51,20 +52,17 @@ class QueueTrackerService : Service() {
         if (uid == null) return
 
         entryListener = QueueRepository.observeMyEntry(uid) { entry ->
-            // 1. Log the snapshot
             android.util.Log.d(
                 "QueueTracker",
                 "=== snapshot: entry=${entry?.status}, previous=$previousStatus ==="
             )
 
-            // 2. Handle null entry (cancelled or logged out)
             if (entry == null) {
                 android.util.Log.d("QueueTracker", "Entry is null — stopping service")
                 stopSelf()
                 return@observeMyEntry
             }
 
-            // 3. Handle status transitions
             if (previousStatus == null) {
                 if (entry.status == "CALLED") {
                     showAlertNotification(entry.ticketNumber, isRestart = true)
@@ -77,23 +75,50 @@ class QueueTrackerService : Service() {
                 }
             }
 
-            // 4. Save current status for next time
             previousStatus = entry.status
         }
     }
 
     private fun showAlertNotification(ticketNumber: Long, isRestart: Boolean) {
-        val title = if (isRestart) "Still waiting?" else "You're up!"
-        val body = if (isRestart)
-            "Ticket Q-$ticketNumber was called while you were away."
-        else
-            "Ticket Q-$ticketNumber — please proceed to the desk."
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
 
-        LocalNotificationHelper.showNotification(
-            context = this,
-            title = title,
-            body = body
-        )
+        // Check preferences before showing the notification
+        FirebaseFirestore.getInstance()
+            .collection("users").document(uid)
+            .collection("preferences").document("default")
+            .get()
+            .addOnSuccessListener { doc ->
+                val callUpAlertsEnabled = doc.getBoolean("callUpAlerts") ?: true
+                val hapticsEnabled = doc.getBoolean("haptics") ?: true
+
+                if (!callUpAlertsEnabled) {
+                    android.util.Log.d("QueueTracker", "Notifications disabled by user preferences")
+                    return@addOnSuccessListener
+                }
+
+                val title = if (isRestart) "Still waiting?" else "You're up!"
+                val body = if (isRestart)
+                    "Ticket Q-$ticketNumber was called while you were away."
+                else
+                    "Ticket Q-$ticketNumber — please proceed to the desk."
+
+                LocalNotificationHelper.showNotification(
+                    context = this,
+                    title = title,
+                    body = body,
+                    vibrate = hapticsEnabled
+                )
+            }
+            .addOnFailureListener {
+                // Fallback: Show notification with defaults if Firestore fails
+                val title = if (isRestart) "Still waiting?" else "You're up!"
+                val body = if (isRestart)
+                    "Ticket Q-$ticketNumber was called while you were away."
+                else
+                    "Ticket Q-$ticketNumber — please proceed to the desk."
+
+                LocalNotificationHelper.showNotification(this, title, body)
+            }
     }
 
     private fun buildServiceNotification(): Notification {
