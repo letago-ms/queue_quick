@@ -44,7 +44,7 @@ class SettingsActivity : AppCompatActivity() {
             displayProfilePhoto(uri, selectedPhotoBase64)
         }
     }
-
+  
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -315,6 +315,7 @@ class SettingsActivity : AppCompatActivity() {
         bindRadio(uid, R.id.radioEnglish, "en")
         bindRadio(uid, R.id.radioZulu, "zu")
         bindRadio(uid, R.id.radioAfrikaans, "af")
+        bindRadio(uid, R.id.radioSesotho, "st")
         bindRadio(uid, R.id.radioSepedi, "nso")
     }
 
@@ -332,6 +333,7 @@ class SettingsActivity : AppCompatActivity() {
                 R.id.radioEnglish,
                 R.id.radioZulu,
                 R.id.radioAfrikaans,
+                R.id.radioSesotho,
                 R.id.radioSepedi
             ).forEach { radioId ->
                 findViewById<RadioButton>(radioId)?.isChecked = radioId == viewId
@@ -362,12 +364,14 @@ class SettingsActivity : AppCompatActivity() {
                 R.id.radioEnglish,
                 R.id.radioZulu,
                 R.id.radioAfrikaans,
+                R.id.radioSesotho,
                 R.id.radioSepedi
             ).forEach { findViewById<RadioButton>(it)?.isChecked = false }
 
             val radioId = when (langCode) {
                 "zu" -> R.id.radioZulu
                 "af" -> R.id.radioAfrikaans
+                "st" -> R.id.radioSesotho
                 "nso" -> R.id.radioSepedi
                 else -> R.id.radioEnglish
             }
