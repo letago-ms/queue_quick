@@ -99,28 +99,6 @@ class SettingsActivity : AppCompatActivity() {
             pickImageLauncher.launch("image/*")
         }
 
-        findViewById<View?>(R.id.rowChangePassword)?.setOnClickListener {
-            val email = auth.currentUser?.email
-            if (!email.isNullOrEmpty()) {
-                auth.sendPasswordResetEmail(email)
-                    .addOnSuccessListener {
-                        Toast.makeText(
-                            this,
-                            getString(R.string.settings_password_reset_sent, email),
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(
-                            this,
-                            getString(R.string.settings_password_reset_failed, e.localizedMessage.orEmpty()),
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-            } else {
-                Toast.makeText(this, R.string.settings_email_missing, Toast.LENGTH_SHORT).show()
-            }
-        }
 
         // Log out button
         findViewById<View?>(R.id.btnLogout)?.setOnClickListener {
