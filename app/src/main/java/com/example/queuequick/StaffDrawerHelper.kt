@@ -26,16 +26,14 @@ object StaffDrawerHelper {
         navigate(activity, drawer, R.id.rowStaffDrawerQueue, StaffQueueActivity::class.java)
         navigate(activity, drawer, R.id.rowStaffDrawerQr, QRPassActivity::class.java)
         navigate(activity, drawer, R.id.rowStaffDrawerAnalytics, StaffAnalyticsActivity::class.java)
-        navigate(activity, drawer, R.id.rowStaffDrawerSettings, SettingsActivity::class.java)
-        navigate(activity, drawer, R.id.rowDrawerSettings, SettingsActivity::class.java)
+
+        // ⬇️ FIXED: Points to StaffSettingsActivity, not the patient SettingsActivity
+        navigate(activity, drawer, R.id.rowStaffDrawerSettings, StaffSettingsActivity::class.java)
 
         activity.findViewById<View?>(R.id.rowTriageHotline)?.setOnClickListener {
             Toast.makeText(activity, "Calling Triage Hotline (ext. 109)…", Toast.LENGTH_SHORT).show()
         }
         activity.findViewById<View?>(R.id.btnStaffDrawerLogout)?.setOnClickListener {
-            StaffAuthHelper.confirmAndLogout(activity)
-        }
-        activity.findViewById<View?>(R.id.btnDrawerLogout)?.setOnClickListener {
             StaffAuthHelper.confirmAndLogout(activity)
         }
     }

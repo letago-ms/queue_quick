@@ -4,6 +4,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -42,6 +45,11 @@
         <activity android:name="com.example.queuequick.NotificationsActivity" />
         <activity android:name="com.example.queuequick.SettingsActivity" />
 
+        <service
+            android:name=".QueueTrackerService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <!-- Staff side -->
         <activity android:name="com.example.queuequick.StaffHomeActivity" />
         <activity android:name="com.example.queuequick.StaffQueueActivity" />
@@ -49,6 +57,17 @@
         <activity android:name="com.example.queuequick.StaffAnalyticsActivity" />
         <activity android:name="com.example.queuequick.StaffNotificationsActivity" />
         <activity android:name="com.example.queuequick.StaffSettingsActivity" />
+
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
     </application>
 

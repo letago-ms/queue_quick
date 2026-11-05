@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "231836172235",
+    "firebase_url": "https://queue-quick-default-rtdb.firebaseio.com",
+    "project_id": "queue-quick",
+    "storage_bucket": "queue-quick.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:231836172235:android:08cd429454e8a7a58c804e",
+        "android_client_info": {
+          "package_name": "com.example.queuequick"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "231836172235-a1olhd57jijgtri7h6req7joc31u5jo5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.queuequick",
+            "certificate_hash": "9edcaa628cb612bee98aebd6c1b3309bd0deb50f"
+          }
+        },
+        {
+          "client_id": "231836172235-jvsfqfatif5p72l2qo3bq5u6rov2ufoa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvYY9LGdRtcS2GMsDoyw4WOMIOtHjhdzM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "231836172235-jvsfqfatif5p72l2qo3bq5u6rov2ufoa.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

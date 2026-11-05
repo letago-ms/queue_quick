@@ -44,7 +44,7 @@ class SettingsActivity : AppCompatActivity() {
             displayProfilePhoto(uri, selectedPhotoBase64)
         }
     }
-
+  
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -99,28 +99,6 @@ class SettingsActivity : AppCompatActivity() {
             pickImageLauncher.launch("image/*")
         }
 
-        findViewById<View?>(R.id.rowChangePassword)?.setOnClickListener {
-            val email = auth.currentUser?.email
-            if (!email.isNullOrEmpty()) {
-                auth.sendPasswordResetEmail(email)
-                    .addOnSuccessListener {
-                        Toast.makeText(
-                            this,
-                            getString(R.string.settings_password_reset_sent, email),
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(
-                            this,
-                            getString(R.string.settings_password_reset_failed, e.localizedMessage.orEmpty()),
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-            } else {
-                Toast.makeText(this, R.string.settings_email_missing, Toast.LENGTH_SHORT).show()
-            }
-        }
 
         // Log out button
         findViewById<View?>(R.id.btnLogout)?.setOnClickListener {
@@ -255,7 +233,7 @@ class SettingsActivity : AppCompatActivity() {
             inputStream.close()
             if (originalBitmap == null) return null
 
-            val maxDimension = 300
+            val maxDimension = 600
             val width = originalBitmap.width
             val height = originalBitmap.height
             val scaledBitmap = if (width > maxDimension || height > maxDimension) {
@@ -271,7 +249,7 @@ class SettingsActivity : AppCompatActivity() {
             }
 
             val outputStream = ByteArrayOutputStream()
-            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
+            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 90, outputStream)
             val byteArray = outputStream.toByteArray()
             Base64.encodeToString(byteArray, Base64.NO_WRAP)
         } catch (e: Exception) {
@@ -315,6 +293,7 @@ class SettingsActivity : AppCompatActivity() {
         bindRadio(uid, R.id.radioEnglish, "en")
         bindRadio(uid, R.id.radioZulu, "zu")
         bindRadio(uid, R.id.radioAfrikaans, "af")
+        bindRadio(uid, R.id.radioSesotho, "st")
         bindRadio(uid, R.id.radioSepedi, "nso")
     }
 
@@ -332,6 +311,7 @@ class SettingsActivity : AppCompatActivity() {
                 R.id.radioEnglish,
                 R.id.radioZulu,
                 R.id.radioAfrikaans,
+                R.id.radioSesotho,
                 R.id.radioSepedi
             ).forEach { radioId ->
                 findViewById<RadioButton>(radioId)?.isChecked = radioId == viewId
@@ -362,12 +342,14 @@ class SettingsActivity : AppCompatActivity() {
                 R.id.radioEnglish,
                 R.id.radioZulu,
                 R.id.radioAfrikaans,
+                R.id.radioSesotho,
                 R.id.radioSepedi
             ).forEach { findViewById<RadioButton>(it)?.isChecked = false }
 
             val radioId = when (langCode) {
                 "zu" -> R.id.radioZulu
                 "af" -> R.id.radioAfrikaans
+                "st" -> R.id.radioSesotho
                 "nso" -> R.id.radioSepedi
                 else -> R.id.radioEnglish
             }

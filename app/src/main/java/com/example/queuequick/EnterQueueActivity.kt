@@ -61,7 +61,7 @@ class EnterQueueActivity : AppCompatActivity() {
         queueListener = QueueRepository.observeQueue { info ->
             currentQueue = info
             if (info == null) {
-                Toast.makeText(this, "Queue unavailable", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, R.string.queue_unavailable, Toast.LENGTH_LONG).show()
                 return@observeQueue
             }
             bindQueueInfo(info)
@@ -69,7 +69,8 @@ class EnterQueueActivity : AppCompatActivity() {
 
         waitingCountListener = QueueRepository.observeWaitingCount { count ->
             if (count == null) return@observeWaitingCount
-            findViewById<TextView>(R.id.txtPeopleAhead).text = "$count people ahead"
+            findViewById<TextView>(R.id.txtPeopleAhead).text =
+                resources.getQuantityString(R.plurals.queue_people_ahead, count, count)
 
             val avgMinutes = currentQueue?.avgServiceMinutes ?: 10L
             val waitMinutes = count * avgMinutes
@@ -81,7 +82,7 @@ class EnterQueueActivity : AppCompatActivity() {
             if (joining) return@setOnClickListener
             val user = auth.currentUser
             if (user == null) {
-                Toast.makeText(this, "Please sign in first", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.queue_sign_in_required, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             joinQueue(user.uid)
@@ -89,12 +90,17 @@ class EnterQueueActivity : AppCompatActivity() {
     }
 
     private fun bindQueueInfo(info: QueueRepository.QueueInfo) {
-        findViewById<TextView>(R.id.txtFacilityName).text = info.facilityName
-        findViewById<TextView>(R.id.txtFacilityAddress).text = info.address
-        findViewById<TextView>(R.id.txtFacilityHours).text = info.hours
+        findViewById<TextView>(R.id.txtFacilityName).text =
+            info.facilityName.ifBlank { getString(R.string.queue_default_facility) }
+        findViewById<TextView>(R.id.txtFacilityAddress).text =
+            info.address.ifBlank { getString(R.string.queue_default_address) }
+        findViewById<TextView>(R.id.txtFacilityHours).text =
+            info.hours.ifBlank { getString(R.string.queue_open_hours) }
         findViewById<TextView>(R.id.txtQueueStatus).text =
-            if (info.status == "OPEN") "ACCEPTING ENTRIES" else info.status
-        findViewById<TextView>(R.id.txtAvgService).text = "${info.avgServiceMinutes} min"
+            if (info.status == "OPEN") getString(R.string.queue_accepting_entries)
+            else getString(R.string.queue_status_closed)
+        findViewById<TextView>(R.id.txtAvgService).text =
+            getString(R.string.queue_average_service_format, info.avgServiceMinutes)
 
         // Removed: people-ahead + est-wait — those come from waitingCountListener now
 
@@ -105,33 +111,14 @@ class EnterQueueActivity : AppCompatActivity() {
         joining = true
         val btn = findViewById<Button>(R.id.btnJoinQueue)
         btn.isEnabled = false
-        btn.text = "Checking…"
-
-        val localTicket = OfflineQueueDbHelper.getInstance(this)
-            .getLatestLocalTicket(patientUid, QueueRepository.DEMO_QUEUE_ID)
-        if (localTicket != null &&
-            (localTicket.status == "PENDING_SYNC" ||
-                localTicket.status == "PENDING_CANCEL" ||
-                !NetworkUtils.isNetworkAvailable(this))
-        ) {
-            joining = false
-            val message = if (localTicket.status == "ACTIVE") {
-                "You're already in the queue (Q-${localTicket.ticketNumber})."
-            } else {
-                "Your join request is waiting to sync."
-            }
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-            startActivity(Intent(this, ViewQueueActivity::class.java))
-            finish()
-            return
-        }
+        btn.text = getString(R.string.queue_checking)
 
         QueueRepository.findActiveEntry(patientUid) { existing ->
             if (existing != null) {
                 joining = false
                 Toast.makeText(
                     this,
-                    "You're already in the queue (Q-${existing.ticketNumber})",
+                    getString(R.string.queue_already_joined, existing.ticketNumber),
                     Toast.LENGTH_LONG
                 ).show()
                 startActivity(Intent(this, ViewQueueActivity::class.java))
@@ -139,7 +126,7 @@ class EnterQueueActivity : AppCompatActivity() {
                 return@findActiveEntry
             }
 
-            btn.text = "Joining…"
+            btn.text = getString(R.string.queue_joining)
 
             com.google.firebase.firestore.FirebaseFirestore.getInstance()
                 .collection("users").document(patientUid).get()
@@ -147,33 +134,37 @@ class EnterQueueActivity : AppCompatActivity() {
                     val name = doc.getString("name").orEmpty()
                     val surname = doc.getString("surname").orEmpty()
                     val display = listOf(name, surname).filter { it.isNotEmpty() }
-                        .joinToString(" ").ifEmpty { "Patient" }
+                        .joinToString(" ").ifEmpty { getString(R.string.settings_default_patient_name) }
                     doJoin(patientUid, display)
                 }
                 .addOnFailureListener {
-                    doJoin(patientUid, "Patient")
+                    doJoin(patientUid, getString(R.string.settings_default_patient_name))
                 }
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        OfflineSyncManager.syncPendingActions(this)
-    }
-
     private fun doJoin(patientUid: String, displayName: String) {
-        QueueRepository.joinQueueWithOfflineSupport(
-            context = this,
+        QueueRepository.joinQueue(
             patientUid = patientUid,
             patientName = displayName,
-            onComplete = { outcome, entry ->
-                joining = false
-                val message = if (outcome == QueueRepository.JoinOutcome.SYNCED) {
-                    "You're in! Ticket Q-${entry?.ticketNumber}"
-                } else {
-                    "Join request saved offline. It will sync when you're reconnected."
+            onSuccess = { entry ->
+                Toast.makeText(
+                    this,
+                    "You're in! Ticket Q-${entry.ticketNumber}",
+                    Toast.LENGTH_LONG
+                ).show()
+
+                // Start foreground service (required for Android 8+)
+                val serviceIntent = Intent(this, QueueTrackerService::class.java)
+                android.util.Log.d("QueueQuick", "Attempting to start QueueTrackerService")
+                try {
+                    startService(serviceIntent)
+                    android.util.Log.d("QueueQuick", "startService called successfully")
+                } catch (e: Exception) {
+                    android.util.Log.e("QueueQuick", "startService FAILED", e)
+                    Toast.makeText(this, "Background tracking failed to start", Toast.LENGTH_LONG).show()
                 }
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+
                 startActivity(Intent(this, ViewQueueActivity::class.java))
                 finish()
             },
@@ -181,8 +172,12 @@ class EnterQueueActivity : AppCompatActivity() {
                 joining = false
                 val btn = findViewById<Button>(R.id.btnJoinQueue)
                 btn.isEnabled = true
-                btn.text = "Join Queue"
-                Toast.makeText(this, "Could not join: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                btn.text = getString(R.string.action_join_queue)
+                Toast.makeText(
+                    this,
+                    getString(R.string.queue_join_failed, e.localizedMessage.orEmpty()),
+                    Toast.LENGTH_LONG
+                ).show()
             }
         )
     }

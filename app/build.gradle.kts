@@ -53,6 +53,17 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
 
+    // Allows users to select their Google account
+    implementation("androidx.credentials:credentials:1.3.0")
+
+// Connects Credential Manager to Google Play Services
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+
+// Provides the Google ID token needed for Firebase authentication
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    //biometrics
+    implementation("androidx.biometric:biometric:1.1.0")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
