@@ -255,7 +255,7 @@ class SettingsActivity : AppCompatActivity() {
             inputStream.close()
             if (originalBitmap == null) return null
 
-            val maxDimension = 300
+            val maxDimension = 600
             val width = originalBitmap.width
             val height = originalBitmap.height
             val scaledBitmap = if (width > maxDimension || height > maxDimension) {
@@ -271,7 +271,7 @@ class SettingsActivity : AppCompatActivity() {
             }
 
             val outputStream = ByteArrayOutputStream()
-            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
+            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 90, outputStream)
             val byteArray = outputStream.toByteArray()
             Base64.encodeToString(byteArray, Base64.NO_WRAP)
         } catch (e: Exception) {
