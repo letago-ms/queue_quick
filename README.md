@@ -46,7 +46,9 @@ their turn is approaching, when they are called, and when delays occur.
 • Staff Dashboard- Staff can access statistics and reports related to queue 
 activity. 
 • Offline Support- Local storage can be used to cache relevant queue 
-information and synchronise changes when connectivity is restored.  
+information and synchronise changes when connectivity is restored. the features are for join queue and cancel ticket. 
+**KEY NOTE: Ensure that you wait at least 10 seconds as you enter queue offline to see the pop up indicating it will join once there's internet connection and likewise
+when exiting the queue**
 
 Data Management  
 
