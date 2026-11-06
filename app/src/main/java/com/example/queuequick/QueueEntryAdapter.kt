@@ -33,7 +33,7 @@ class QueueEntryAdapter(
     }
 
     override fun getItemCount(): Int = items.size
-
+//textviews
     inner class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val activeBar: View = itemView.findViewById(R.id.viewActiveBar)
         val txtTicket: TextView = itemView.findViewById(R.id.txtTicketCode)
