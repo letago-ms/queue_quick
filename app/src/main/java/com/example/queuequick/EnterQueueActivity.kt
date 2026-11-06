@@ -108,6 +108,7 @@ class EnterQueueActivity : AppCompatActivity() {
     }
 
     private fun joinQueue(patientUid: String) {
+        // Check the local record first so a pending offline join cannot be submitted twice.
         val savedTicket = OfflineQueueDbHelper.getInstance(this)
             .getLatestLocalTicket(patientUid, QueueRepository.DEMO_QUEUE_ID)
         if (savedTicket?.status in listOf("PENDING_SYNC", "PENDING_CANCEL", "ACTIVE", "JOIN_SYNCED")) {

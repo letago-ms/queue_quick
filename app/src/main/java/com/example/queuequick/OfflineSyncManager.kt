@@ -7,6 +7,7 @@ object OfflineSyncManager {
 
     private const val TAG = "OfflineSyncManager"
 
+    // Sync staff-side actions stored in the legacy payload queue.
     fun syncPendingActions(context: Context, onComplete: ((Int) -> Unit)? = null) {
         if (!NetworkUtils.isNetworkAvailable(context)) {
             onComplete?.invoke(0)
@@ -130,6 +131,8 @@ object OfflineSyncManager {
             return
         }
 
+        // Process ticket actions in insertion order, stopping on failure so later changes
+        // cannot overtake an operation that still needs to reach Firestore.
         fun processNext(index: Int) {
             if (index >= pending.size) {
                 onComplete?.invoke(true)

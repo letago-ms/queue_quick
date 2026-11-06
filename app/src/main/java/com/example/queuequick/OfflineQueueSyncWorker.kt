@@ -20,6 +20,7 @@ class OfflineQueueSyncWorker(
     override fun doWork(): Result {
         if (!NetworkUtils.isNetworkAvailable(applicationContext)) return Result.retry()
 
+        // Firestore callbacks are asynchronous, but WorkManager needs a synchronous result.
         val finished = CountDownLatch(1)
         val successful = AtomicBoolean(false)
         OfflineSyncManager.syncOfflineActions(applicationContext, onComplete = {
@@ -28,6 +29,7 @@ class OfflineQueueSyncWorker(
         })
 
         return try {
+            // Retry rather than dropping pending actions if syncing stalls or encounters an error.
             if (!finished.await(8, TimeUnit.MINUTES) || !successful.get()) {
                 Result.retry()
             } else {
@@ -52,6 +54,7 @@ class OfflineQueueSyncWorker(
                 .build()
             WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
                 UNIQUE_WORK_NAME,
+                // Append new requests so already queued ticket actions keep their order.
                 ExistingWorkPolicy.APPEND_OR_REPLACE,
                 request
             )

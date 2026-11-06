@@ -35,6 +35,7 @@ class PatientHomeActivity : AppCompatActivity() {
 
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
+        // Opening the patient home screen is another opportunity to retry saved ticket actions.
         OfflineQueueSyncScheduler.enqueue(this)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->

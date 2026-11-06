@@ -158,6 +158,7 @@ class QRScannerActivity : AppCompatActivity() {
 
     private fun confirmJoin(queueId: String, uid: String) {
         if (!NetworkUtils.isNetworkAvailable(this)) {
+            // Let the patient explicitly confirm a queued request when queue details cannot load.
             AlertDialog.Builder(this)
                 .setTitle(R.string.queue_join_pending_title)
                 .setMessage(R.string.queue_offline_join_confirm)

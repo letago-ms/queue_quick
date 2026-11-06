@@ -82,6 +82,7 @@ class StaffQueueActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Retry staff actions saved during a previous offline session.
         OfflineSyncManager.syncPendingActions(this)
     }
 
@@ -100,6 +101,7 @@ class StaffQueueActivity : AppCompatActivity() {
             .setNegativeButton("Keep", null)
             .setPositiveButton("Skip") { _, _ ->
                 if (!NetworkUtils.isNetworkAvailable(this)) {
+                    // Store the action locally; syncPendingActions replays it after connectivity returns.
                     OfflineQueueDbHelper.getInstance(this).addPendingAction("SKIP_ENTRY", "${entry.id}|${QueueRepository.DEMO_QUEUE_ID}")
                     Toast.makeText(this, "Offline: Skip queued for sync", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
@@ -118,6 +120,7 @@ class StaffQueueActivity : AppCompatActivity() {
     private fun callNext() {
         if (calling) return
         if (!NetworkUtils.isNetworkAvailable(this)) {
+            // The server chooses the next waiting ticket when this action is replayed online.
             OfflineQueueDbHelper.getInstance(this).addPendingAction("CALL_NEXT", QueueRepository.DEMO_QUEUE_ID)
             Toast.makeText(this, "Offline: Call next queued for sync", Toast.LENGTH_SHORT).show()
             return
@@ -139,6 +142,7 @@ class StaffQueueActivity : AppCompatActivity() {
 
     private fun callSpecific(entry: QueueRepository.Entry) {
         if (!NetworkUtils.isNetworkAvailable(this)) {
+            // Preserve the staff action for replay instead of presenting a network failure.
             OfflineQueueDbHelper.getInstance(this).addPendingAction("MARK_DONE", "${entry.id}|${QueueRepository.DEMO_QUEUE_ID}")
             Toast.makeText(this, "Offline: Call/Action queued for sync", Toast.LENGTH_SHORT).show()
             return

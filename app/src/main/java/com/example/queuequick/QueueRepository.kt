@@ -59,6 +59,7 @@ object QueueRepository {
         onComplete: (JoinOutcome, Entry?) -> Unit,
         onError: (Exception) -> Unit
     ) {
+        // Keep one ID across local storage and Firestore so a retried join can be recognized.
         val ticketId = UUID.randomUUID().toString()
         val localDb = OfflineQueueDbHelper.getInstance(context)
         if (!NetworkUtils.isNetworkAvailable(context)) {
@@ -245,6 +246,8 @@ object QueueRepository {
         val entryRef = entriesCol(ticket.queueId).document(ticket.ticketId)
         val queueRef = queueDoc(ticket.queueId)
         fs().runTransaction { txn ->
+            // A previous attempt may have reached Firestore before its callback was lost;
+            // reuse that ticket instead of allocating a second queue number.
             val existing = txn.get(entryRef)
             if (existing.exists()) {
                 existing.getLong("ticketNumber") ?: 0L
@@ -288,6 +291,8 @@ object QueueRepository {
     ) {
         val localDb = OfflineQueueDbHelper.getInstance(context)
         val ticket = localDb.getLocalTicket(ticketId)
+        // If a join is still pending, queue its cancellation after the join instead of
+        // trying to cancel a Firestore entry that does not exist yet.
         if (!NetworkUtils.isNetworkAvailable(context) ||
             ticket?.status == "PENDING_SYNC" ||
             ticket?.status == "PENDING_CANCEL"

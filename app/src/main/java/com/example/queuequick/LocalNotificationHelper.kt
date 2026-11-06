@@ -13,6 +13,7 @@ object LocalNotificationHelper {
     private const val CHANNEL_ID = "queue_quick_updates"
 
     fun queueActionNotificationId(ticketId: String, cancellation: Boolean = false): Int {
+        // Reuse an ID for retries of the same ticket while keeping join/cancel notices distinct.
         val base = 10000 + Math.floorMod(ticketId.hashCode(), 1_000_000) * 2
         return base + if (cancellation) 1 else 0
     }

@@ -70,6 +70,7 @@ class ViewQueueActivity : AppCompatActivity() {
         }
         localTicket = OfflineQueueDbHelper.getInstance(this)
             .getLatestLocalTicket(uid, QueueRepository.DEMO_QUEUE_ID)
+        // Schedule a retry whenever the patient opens their ticket view.
         OfflineQueueSyncScheduler.enqueue(this)
 
         // Load avg service + dept info
@@ -95,6 +96,7 @@ class ViewQueueActivity : AppCompatActivity() {
             if (localTicket?.status == "PENDING_CANCEL" ||
                 (localTicket?.status == "PENDING_SYNC" && entry == null)
             ) {
+                // Prefer the local pending state until its matching server update is observed.
                 showPendingTicket(checkNotNull(localTicket))
                 return@observeMyEntry
             }

@@ -52,6 +52,7 @@ class OfflineQueueDbHelper(context: Context) : SQLiteOpenHelper(context, DATABAS
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // Add the ticket and sync tables without discarding actions saved by older app versions.
         if (oldVersion < 2) createOfflineTables(db)
     }
 
@@ -118,6 +119,7 @@ class OfflineQueueDbHelper(context: Context) : SQLiteOpenHelper(context, DATABAS
         val ticketNumber: Long? = null
     )
 
+    // Staff actions and patient ticket changes use separate queues because their payloads differ.
     data class SyncAction(
         val syncId: Long,
         val ticketId: String,
@@ -276,6 +278,7 @@ class OfflineQueueDbHelper(context: Context) : SQLiteOpenHelper(context, DATABAS
                 db.insertOrThrow(TABLE_LOCAL_TICKETS, null, ticketValues)
             }
             addSyncActionIfMissing(db, ticketId, actionType, "PENDING")
+            // Persist the optimistic ticket state and its eventual remote update as one unit.
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -293,6 +296,7 @@ class OfflineQueueDbHelper(context: Context) : SQLiteOpenHelper(context, DATABAS
                 put(COLUMN_STATUS, "PENDING")
             }
             db.insertOrThrow(TABLE_SYNC_QUEUE, null, action)
+            // A ticket must never appear locally without its corresponding sync request.
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -421,6 +425,7 @@ class OfflineQueueDbHelper(context: Context) : SQLiteOpenHelper(context, DATABAS
         )
         val hasExistingAction = existing.use { it.moveToFirst() }
         if (!hasExistingAction) {
+            // Repeated UI actions should not enqueue the same still-pending operation twice.
             val values = ContentValues().apply {
                 put(COLUMN_TICKET_ID, ticketId)
                 put(COLUMN_ACTION_TYPE, actionType)
