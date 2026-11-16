@@ -63,3 +63,23 @@ The application also supports local storage through Room/SQLite for offline
 functionality. This allows relevant information to remain available when an internet 
 connection is unavailable and synchronises changes when the connection is 
 restored. 
+
+images
+<img width="738" height="1600" alt="WhatsApp Image 2026-11-05 at 21 39 49" src="https://github.com/user-attachments/assets/a0f40207-4808-4971-8bc8-39dd76a5bf9f" />
+<img width="738" height="1600" alt="WhatsApp Image 2026-11-05 at 21 39 50 (1)" src="https://github.com/user-attachments/assets/0422e27a-5605-489f-939c-01facf9e4c71" />
+<img width="738" height="1600" alt="WhatsApp Image 2026-11-05 at 21 39 50 (2)" src="https://github.com/user-attachments/assets/5efd2291-bc1a-4e41-8922-367a5ad0e809" />
+<img width="738" height="1600" alt="WhatsApp Image 2026-11-05 at 21 39 50 (3)" src="https://github.com/user-attachments/assets/d89b97e0-b2c1-4ed2-a041-f44f0c6d9c43" />
+<img width="738" height="1600" alt="WhatsApp Image 2026-11-05 at 21 39 50 (4)" src="https://github.com/user-attachments/assets/e5888998-a61a-4852-a5d3-0c44849c77b7" />
+<img width="738" height="1600" alt="WhatsApp Image 2026-11-05 at 21 39 50 (5)" src="https://github.com/user-attachments/assets/c830f069-f177-4d6d-9b2f-cef39103c48c" />
+<img width="738" height="1600" alt="WhatsApp Image 2026-11-05 at 21 39 50" src="https://github.com/user-attachments/assets/4c52820f-f20c-44e8-b0be-c60f7539cadb" />
+<img width="738" height="1600" alt="home QQ" src="https://github.com/user-attachments/assets/d513d22c-4e8a-4624-9099-691dd13ec707" />
+<img width="738" height="1600" alt="personal dt" src="https://github.com/user-attachments/assets/0d16a89b-a650-4191-892a-eb05bfd86146" />
+<img width="738" height="1600" alt="Join QQ" src="https://github.com/user-attachments/assets/b05032bc-1f42-4cf0-821b-4fcd28578a99" />
+<img width="738" height="1600" alt="Lan QQ" src="https://github.com/user-attachments/assets/c5aaaf43-7d3b-4b29-a826-86ff98a9869c" />
+<img width="738" height="1600" alt="Language QQ" src="https://github.com/user-attachments/assets/453d2df9-6b97-4acb-870c-f59e8a2a75f8" />
+<img width="738" height="1600" alt="NotificationsQQ" src="https://github.com/user-attachments/assets/62a7777d-79f6-4ac7-a586-1a73543f001a" />
+<img width="738" height="1600" alt="QR Code QQ" src="https://github.com/user-attachments/assets/b50bc4ff-ef97-4833-809d-400cb77c9814" />
+<img width="738" height="1600" alt="QueNot" src="https://github.com/user-attachments/assets/5d28e82d-8290-4673-aa8a-c3c92fc9ec30" />
+<img width="738" height="1600" alt="QueueQQ" src="https://github.com/user-attachments/assets/475a5156-3890-4a1b-86b7-59c39ae63381" />
+<img width="738" height="1600" alt="Secut" src="https://github.com/user-attachments/assets/3e4b0267-3445-42d5-8c60-ddee401fb809" />
+<img width="738" height="1600" alt="WhatsApp Image 2026-11-05 at 21 39 49 (1)" src="https://github.com/user-attachments/assets/ac95eabd-c846-4f08-903f-86935013fe48" />
